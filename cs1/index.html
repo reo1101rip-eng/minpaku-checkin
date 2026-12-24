@@ -116,6 +116,13 @@
     gap:10px; transition:all .2s; border:none; margin-top:0; }
   .phone-btn-call { background:var(--success); color:#fff; box-shadow:0 4px 12px rgba(16,185,129,.2); }
   .phone-btn-hangup { background:var(--danger); color:#fff; box-shadow:0 4px 12px rgba(244,63,94,.2); }
+
+  /* --- LN-style identity verification --- */
+  .success-icon-container { width:88px; height:88px; margin:8px auto 20px; border-radius:50%;
+    background:rgba(16,185,129,.12); color:#059669; display:flex; align-items:center;
+    justify-content:center; font-size:2.6rem; font-weight:800; }
+  @keyframes camera-spin { to { transform:rotate(360deg); } }
+  .camera-spinner { display:inline-block; animation:camera-spin 1s linear infinite; }
 </style>
 </head>
 <body>
@@ -241,29 +248,101 @@
     <div class="status" id="email-status"></div>
   </section>
 
-  <!-- 4. Verification -->
+  <!-- 6. Identity verification (same 4-stage display as LN) -->
   <section class="card step" id="step-verify">
-    <h2 data-i18n="verifyTitle"></h2>
-    <p class="note" data-i18n="verifyBody"></p>
-    <div class="field">
-      <label data-i18n="phoneLabel"></label>
-      <input type="tel" id="phone-input" inputmode="tel" autocomplete="tel" placeholder="090-0000-0000">
-    </div>
-    <div class="video-box" id="video-box">
-      <video id="camera-video" autoplay playsinline muted></video>
-      <div class="countdown" id="countdown"></div>
-    </div>
-    <div class="status" id="verify-status"></div>
-    <button id="btn-capture" data-i18n="captureStart"></button>
-    <div class="error" id="verify-error"></div>
+    <h2 class="step-title" id="verification-title" style="text-align:center; margin-bottom:8px;">
+      本人確認（カメラ撮影）<br>
+      <span style="font-size:1.1rem; color:var(--text-secondary); display:block; margin-top:4px; font-weight:500;">
+        Identity Verification / 身份验证 / 본인 확인
+      </span>
+    </h2>
+    <p class="step-subtitle" id="verification-subtitle" style="text-align:center; line-height:1.6; font-size:.95rem; margin-bottom:24px; color:var(--text-secondary);">
+      安全なご滞在のために大阪市の条例で義務付けられています。<br>
+      Required by Osaka City ordinances for a safe stay. / 为了安全入住，大阪市条例规定必须进行身份验证。 / 안전한 숙박을 위해 오사카시 조례에 따라 의무화되어 있습니다.
+    </p>
+
     <input type="file" id="fallback-input" accept="image/*" capture="user" style="display:none">
+
+    <!-- Verification 1: Phone number -->
+    <div id="verification-phone-container" style="text-align:center; width:100%; padding:10px 0;">
+      <div style="background:rgba(37,99,235,.05); border:1px solid rgba(37,99,235,.15); border-radius:var(--radius-md); padding:20px 16px; margin-bottom:24px; text-align:left;">
+        <p style="font-size:.95rem; font-weight:700; color:var(--text-primary); margin-bottom:6px; line-height:1.4;">🇯🇵 先ほどフォームに入力した電話番号を、確認のためもう一度入力してください。</p>
+        <p style="font-size:.9rem; color:var(--text-secondary); margin-bottom:12px; line-height:1.4;">🇺🇸 Please enter the phone number you just entered in the form once more for confirmation.</p>
+        <p style="font-size:.9rem; color:var(--text-secondary); margin-bottom:12px; line-height:1.4;">🇨🇳 为了确认，请再次输入您刚才在表单中填写的电话号码。</p>
+        <p style="font-size:.9rem; color:var(--text-secondary); margin-bottom:0; line-height:1.4;">🇰🇷 확인을 위해 방금 설문지에 입력하신 전화번호를 다시 한 번 입력해 주십시오.</p>
+      </div>
+      <div style="margin-bottom:24px; width:100%;">
+        <input type="tel" id="verification-phone-input" required aria-required="true" inputmode="tel" autocomplete="tel" placeholder="例: 090-1234-5678" style="width:100%; max-width:360px; padding:14px 16px; font-size:1.15rem; border:2px solid var(--surface-border); border-radius:var(--radius-md); text-align:center; background:rgba(255,255,255,.05); color:var(--text-primary); box-sizing:border-box;">
+        <div id="phone-validation-error" style="display:none; color:#ef4444; font-size:.9rem; font-weight:600; margin-top:8px;">電話番号を入力してください。 / Please enter your phone number.</div>
+      </div>
+      <button class="start-btn" id="btn-submit-phone" style="max-width:280px; margin:0 auto; display:flex; align-items:center; justify-content:center; gap:8px; padding:16px 24px; font-size:1.15rem; border-radius:var(--radius-md); font-weight:700; box-shadow:0 4px 12px rgba(37,99,235,.2);">次へ / Next / 下一步 / 다음 <span aria-hidden="true">›</span></button>
+    </div>
+
+    <!-- Verification 2: Auto-capture explanation -->
+    <div id="verification-explain-container" style="display:none; text-align:center; width:100%; padding:10px 0;">
+      <div style="background:rgba(37,99,235,.05); border:1px solid rgba(37,99,235,.15); border-radius:var(--radius-md); padding:20px 16px; margin-bottom:24px; text-align:left; line-height:1.6;">
+        <p style="font-size:.95rem; color:var(--text-primary); margin-bottom:12px; font-weight:500;">🇯🇵 これから自動撮影を開始します。カメラが起動して10秒後にカウントダウン（3、2、1）が始まり、自動で写真が撮影されます。</p>
+        <p style="font-size:.9rem; color:var(--text-secondary); margin-bottom:12px;">🇺🇸 Automatic capture will start now. The camera will launch and run for 10 seconds, then a countdown (3, 2, 1) will start, and the photo will be taken automatically.</p>
+        <p style="font-size:.9rem; color:var(--text-secondary); margin-bottom:12px;">🇨🇳 即将开始自动拍照。相机启动10秒后，将开始倒计时（3、2、1）并自动拍摄照片。</p>
+        <p style="font-size:.9rem; color:var(--text-secondary); margin-bottom:0;">🇰🇷 지금부터 자동 촬영을 시작합니다. 카메라가 작동되고 10초 후에 카운트다운(3, 2, 1)이 시작되며 자동으로 사진이 촬영됩니다.</p>
+      </div>
+      <button class="start-btn" id="btn-start-verification" style="max-width:380px; margin:0 auto; display:flex; align-items:center; justify-content:center; gap:10px; padding:16px 24px; font-size:1.15rem; border-radius:var(--radius-md); font-weight:700; box-shadow:0 4px 14px rgba(37,99,235,.25);">📷 <span id="verification-btn-text">撮影を開始する / Start Capture</span></button>
+    </div>
+
+    <!-- Verification 3: Position guidance -->
+    <div id="verification-position-container" style="display:none; text-align:center; width:100%; padding:20px 10px;">
+      <div style="width:80px; height:80px; background:rgba(37,99,235,.1); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 20px; color:var(--primary); font-size:2.2rem;">📱</div>
+      <h3 id="position-guidance-heading" style="font-size:1.15rem; font-weight:700; color:var(--text-primary); margin-bottom:24px; line-height:1.6; word-break:break-word; text-align:center;">
+        🇯🇵 スマートフォンを顔の高さに上げてください。<br>
+        <span style="font-size:.95rem; color:var(--text-secondary); display:block; margin-top:8px; font-weight:500;">
+          🇺🇸 Please raise your smartphone to eye level.<br>
+          🇨🇳 请将手机举至与脸部等高的位置。<br>
+          🇰🇷 스마트폰을 얼굴 높이까지 올려주십시오.
+        </span>
+      </h3>
+      <button class="start-btn" id="btn-ready-capture" style="max-width:280px; margin:0 auto; display:flex; align-items:center; justify-content:center; gap:10px; padding:16px 32px; font-size:1.2rem; font-weight:700; border-radius:var(--radius-md); box-shadow:0 4px 14px rgba(37,99,235,.3);">📷 <span id="position-btn-text">撮影 / Capture</span></button>
+    </div>
+
+    <div class="error" id="verify-error"></div>
+    <div style="text-align:center; margin-top:20px;">
+      <a href="#" id="btn-start-over" style="color:var(--text-secondary); font-size:.9rem; text-decoration:underline;">最初に戻る (Start Over)</a>
+    </div>
   </section>
 
-  <!-- 5. Complete -->
+  <!-- Verification 4: Full-screen camera (same display as LN) -->
+  <div id="verification-active-container" style="display:none; position:fixed !important; top:0 !important; left:0 !important; right:0 !important; bottom:0 !important; width:100vw !important; height:100vh !important; height:100dvh !important; z-index:9999999 !important; background:#000 !important; overflow:hidden !important; margin:0 !important; padding:0 !important; transform:none !important; -webkit-transform:none !important;">
+    <div class="camera-preview-box" style="position:absolute !important; top:0 !important; left:0 !important; right:0 !important; bottom:0 !important; width:100% !important; height:100% !important; margin:0 !important; padding:0 !important; background:#000 !important; display:flex !important; align-items:center !important; justify-content:center !important;">
+      <div class="camera-badge" id="camera-badge-text" style="position:absolute !important; top:24px !important; left:24px !important; background:rgba(0,0,0,.6) !important; color:#fff !important; padding:8px 16px !important; font-size:.95rem !important; border-radius:20px !important; font-weight:600 !important; z-index:10000000 !important; backdrop-filter:blur(10px) !important; display:flex !important; align-items:center !important; gap:6px !important;">
+        <span style="display:inline-block; width:8px; height:8px; background:#10b981; border-radius:50%;"></span> フロントカメラ
+      </div>
+      <div class="camera-placeholder" id="camera-placeholder" style="color:#888; text-align:center; z-index:10000000;">
+        <div class="camera-spinner" style="font-size:3rem; margin-bottom:16px; color:var(--primary);">◌</div>
+        <p id="camera-permission-text" style="font-size:1.1rem; color:#fff; font-weight:600;">カメラを起動中...</p>
+      </div>
+      <video id="camera-video" autoplay playsinline muted style="display:none; position:absolute !important; top:0 !important; left:0 !important; width:100% !important; height:100% !important; object-fit:cover !important; transform:scaleX(-1) !important; -webkit-transform:scaleX(-1) !important; z-index:9999999 !important;"></video>
+      <div id="camera-prompt-text" style="display:none; position:absolute !important; bottom:80px !important; left:50% !important; transform:translateX(-50%) !important; -webkit-transform:translateX(-50%) !important; background:rgba(0,0,0,.75) !important; color:#fff !important; padding:14px 32px !important; border-radius:30px !important; font-size:1.3rem !important; font-weight:800 !important; backdrop-filter:blur(10px) !important; z-index:10000001 !important; text-align:center !important; white-space:nowrap !important; box-shadow:0 4px 20px rgba(0,0,0,.5) !important; border:1px solid rgba(255,255,255,.2) !important;">写真を撮影します。３</div>
+      <div id="camera-countdown" style="display:none;"></div>
+      <div id="camera-upload-overlay" style="display:none; position:absolute !important; top:0 !important; left:0 !important; width:100% !important; height:100% !important; background:rgba(0,0,0,.85) !important; backdrop-filter:blur(12px) !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; z-index:10000002 !important; color:#fff !important; text-align:center !important; padding:24px !important;">
+        <div style="font-size:4rem; color:var(--primary); margin-bottom:20px;">☁️</div>
+        <h3 style="font-size:1.5rem; font-weight:700; margin-bottom:12px; text-align:center;">データを送信中...<br><span style="font-size:1.05rem;">Sending data...</span></h3>
+        <p style="font-size:1rem; color:rgba(255,255,255,.9); line-height:1.6; text-align:center; margin:0;">本人確認データを自動保存しています。<br>しばらくお待ちください。<br><span style="font-size:.9rem;">Your identity verification data is being saved automatically.<br>Please wait.</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Complete (same display as LN, Japanese + English) -->
   <section class="card step" id="step-complete">
-    <div class="complete-icon">✓</div>
-    <h2 data-i18n="completeTitle"></h2>
-    <p class="note" style="text-align:center" data-i18n="completeBody"></p>
+    <div class="complete-kiosk">
+      <div class="success-icon-container" aria-hidden="true">✓</div>
+      <h2 class="step-title">チェックイン完了！</h2>
+      <p class="step-subtitle" style="margin-bottom:0;">お手続きが完了しました。ごゆっくりお過ごしください。</p>
+      <h3 style="font-size:1.35rem; margin:20px 0 6px; color:var(--text-primary); text-align:center;">Check-in Complete!</h3>
+      <p style="font-size:1rem; color:var(--text-secondary); margin:0; text-align:center;">The check-in process is complete. Enjoy your stay!</p>
+      <div class="closing-notice-box" style="margin-top:24px; padding:20px 16px; background:rgba(37,99,235,.08); border-radius:var(--radius-md); text-align:center; border:1px solid rgba(37,99,235,.2);">
+        <p id="complete-closing-sub" style="font-size:1.15rem; font-weight:700; color:var(--primary); margin:0; line-height:1.4;">このウェブブラウザを閉じてください。</p>
+        <p style="font-size:1rem; font-weight:600; color:var(--primary); margin:8px 0 0; line-height:1.4;">Please close this web browser.</p>
+      </div>
+    </div>
   </section>
 
   <footer class="kiosk-footer">
@@ -591,7 +670,7 @@ $('btn-route-form').addEventListener('click', async () => {
 
 $('btn-route-verify').addEventListener('click', () => {
   source = 'google_form';
-  showStep('step-verify');
+  proceedToVerification();
 });
 
 $('btn-route-email').addEventListener('click', async () => {
@@ -614,7 +693,7 @@ $('btn-route-email').addEventListener('click', async () => {
   busy = false;
 });
 
-// --- Verification / camera ---
+// --- Verification / camera (same 4-stage display and flow as LN) ---
 function currentTicket() {
   return source === 'email' ? emailToken : (sessionStorage.getItem('cs1FormTicket') || '');
 }
@@ -634,65 +713,169 @@ function showVerifyError(msg) {
 function hideVerifyError() { $('verify-error').style.display = 'none'; }
 function stopStream() {
   if (cameraStream) { cameraStream.getTracks().forEach(tr => tr.stop()); cameraStream = null; }
-  $('video-box').style.display = 'none';
-  $('countdown').textContent = '';
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+let inputPhoneNumber = '';
+let capturedBase64Photo = '';
 
-$('btn-capture').addEventListener('click', async () => {
-  if (busy) return;
-  const phone = $('phone-input').value.trim();
+function resetVerificationScreen() {
+  $('verification-phone-container').style.display = 'block';
+  $('verification-explain-container').style.display = 'none';
+  $('verification-position-container').style.display = 'none';
+  $('verification-active-container').style.display = 'none';
+  $('camera-upload-overlay').style.display = 'none';
+  $('camera-prompt-text').style.display = 'none';
+  $('camera-placeholder').style.display = 'block';
+  $('camera-video').style.display = 'none';
+}
+function proceedToVerification() {
+  resetVerificationScreen();
+  $('verification-phone-input').value = '';
+  $('phone-validation-error').style.display = 'none';
   hideVerifyError();
-  if (!phone) { showVerifyError(t('phoneRequired')); return; }
+  busy = false;
+  showStep('step-verify');
+}
+function showPositionGuidance() {
+  $('verification-explain-container').style.display = 'none';
+  $('verification-position-container').style.display = 'block';
+}
+
+$('btn-submit-phone').addEventListener('click', () => {
+  const val = $('verification-phone-input').value.trim();
+  if (!val) { $('phone-validation-error').style.display = 'block'; return; }
+  $('phone-validation-error').style.display = 'none';
+  hideVerifyError();
+  inputPhoneNumber = val;
+  $('verification-phone-container').style.display = 'none';
+  $('verification-explain-container').style.display = 'block';
+});
+$('btn-start-verification').addEventListener('click', showPositionGuidance);
+$('btn-ready-capture').addEventListener('click', startVerificationCapture);
+$('btn-start-over').addEventListener('click', ev => {
+  ev.preventDefault();
+  stopStream();
+  resetVerificationScreen();
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('selected'));
+  const startBtn = $('start-btn');
+  startBtn.setAttribute('disabled', 'true');
+  startBtn.textContent = '確定';
+  busy = false;
+  showStep('step-lang');
+});
+
+async function startVerificationCapture() {
+  if (busy) return;
   busy = true;
-  $('btn-capture').disabled = true;
-  $('verify-status').textContent = t('cameraWait');
+  hideVerifyError();
+  $('verification-position-container').style.display = 'none';
+  const active = $('verification-active-container');
+  active.style.display = 'flex';
+  active.style.flexDirection = 'column';
+  $('camera-placeholder').style.display = 'block';
+  $('camera-video').style.display = 'none';
+  $('camera-prompt-text').style.display = 'none';
+  $('camera-upload-overlay').style.display = 'none';
+  capturedBase64Photo = '';
   try {
     cameraStream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
       audio: false
     });
   } catch (e) {
-    // Fallback: native camera
-    $('verify-status').textContent = '';
+    // Fallback: native camera (same as LN)
+    resetVerificationScreen();
     busy = false;
-    $('btn-capture').disabled = false;
     $('fallback-input').click();
     return;
   }
   const video = $('camera-video');
   video.srcObject = cameraStream;
-  $('video-box').style.display = 'block';
-  $('verify-status').textContent = t('cameraReady');
-  await sleep(10000);
-  for (const n of [3, 2, 1]) { $('countdown').textContent = n; await sleep(1000); }
-  $('countdown').textContent = '';
+  video.style.display = 'block';
+  $('camera-placeholder').style.display = 'none';
+
+  // Same timing as LN: prompt at 3/2/1 seconds remaining, shutter at 1
+  // (about 9 seconds after launch), then upload at 0.
+  const promptLabels = {
+    ja: '写真を撮影します。', en: 'Taking photo in ',
+    zh: '即将拍照 ', ko: '사진을 촬영합니다 '
+  };
+  const basePrompt = promptLabels[lang] || promptLabels.ja;
+  const promptEl = $('camera-prompt-text');
+  let count = 10;
+  const countdownInterval = setInterval(() => {
+    count--;
+    if (count === 3 || count === 2 || count === 1) {
+      const digits = { 3: '３', 2: '２', 1: '１' };
+      promptEl.textContent = basePrompt + (lang === 'ja' ? digits[count] : count);
+      promptEl.style.display = 'block';
+    }
+    if (count === 1) captureStillPhoto();
+    if (count <= 0) {
+      clearInterval(countdownInterval);
+      promptEl.style.display = 'none';
+      stopStream();
+      uploadPhoto(inputPhoneNumber, capturedBase64Photo);
+    }
+  }, 1000);
+}
+
+function captureStillPhoto() {
+  const video = $('camera-video');
+  if (!video || video.style.display === 'none') return;
   const canvas = document.createElement('canvas');
-  canvas.width = video.videoWidth || 640;
-  canvas.height = video.videoHeight || 480;
+  let w = video.videoWidth || 640;
+  let h = video.videoHeight || 480;
+  const maxDim = 800;
+  if (w > maxDim || h > maxDim) {
+    if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+    else { w = Math.round((w * maxDim) / h); h = maxDim; }
+  }
+  canvas.width = w;
+  canvas.height = h;
   const ctx = canvas.getContext('2d');
   ctx.translate(canvas.width, 0);
   ctx.scale(-1, 1);
   ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-  stopStream();
-  const base64 = canvas.toDataURL('image/jpeg', 0.8).split(',')[1] || '';
-  await uploadPhoto(phone, base64);
-});
+  playShutterSound();
+  try {
+    capturedBase64Photo = canvas.toDataURL('image/jpeg', 0.80).split(',')[1] || '';
+  } catch (e) {
+    capturedBase64Photo = '';
+  }
+}
+
+function playShutterSound() {
+  try {
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+    oscillator.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueAtTime(1000, audioCtx.currentTime);
+    gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+    oscillator.start();
+    oscillator.stop(audioCtx.currentTime + 0.15);
+  } catch (e) { /* shutter sound is optional */ }
+}
 
 $('fallback-input').addEventListener('change', async ev => {
   const file = ev.target.files && ev.target.files[0];
   ev.target.value = '';
   if (!file) { showVerifyError(t('captureCancelled')); return; }
-  const phone = $('phone-input').value.trim();
-  if (!phone) { showVerifyError(t('phoneRequired')); return; }
+  const phone = inputPhoneNumber || $('verification-phone-input').value.trim();
+  if (!phone) { $('phone-validation-error').style.display = 'block'; return; }
   busy = true;
-  $('btn-capture').disabled = true;
   try {
     const base64 = await fileToJpegBase64(file);
+    // Show the same sending overlay as the in-page camera route
+    $('verification-active-container').style.display = 'flex';
+    $('verification-active-container').style.flexDirection = 'column';
     await uploadPhoto(phone, base64);
   } catch (e) {
+    resetVerificationScreen();
     busy = false;
-    $('btn-capture').disabled = false;
     showVerifyError(t('commFailed'));
   }
 });
@@ -703,7 +886,7 @@ function fileToJpegBase64(file) {
     const img = new Image();
     img.onload = () => {
       URL.revokeObjectURL(url);
-      const maxSide = 1280;
+      const maxSide = 800;
       const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
       const canvas = document.createElement('canvas');
       canvas.width = Math.round(img.naturalWidth * scale);
@@ -723,8 +906,9 @@ function fileToJpegBase64(file) {
 }
 
 async function uploadPhoto(phone, base64) {
-  $('verify-status').textContent = t('uploading');
+  $('camera-upload-overlay').style.display = 'flex';
   try {
+    if (!base64) throw new Error('no photo');
     const ticket = await ensureTicket();
     const r = await api({
       action: 'save_photo',
@@ -732,22 +916,25 @@ async function uploadPhoto(phone, base64) {
     });
     if (r && r.status === 'success' && r.matched === true) {
       sessionStorage.removeItem('cs1FormTicket');
+      stopStream();
+      resetVerificationScreen();
+      busy = false;
       showStep('step-complete');
       return;
     }
+    resetVerificationScreen();
     showVerifyError(t('saveFailed'));
   } catch (e) {
+    resetVerificationScreen();
     showVerifyError(t('commFailed'));
   }
-  $('verify-status').textContent = '';
   busy = false;
-  $('btn-capture').disabled = false;
 }
 
 // --- Entry ---
 applyI18n();
 if (params.get('step') === 'verification') {
-  showStep('step-verify');
+  proceedToVerification();
 } else {
   showStep('step-lang');
 }
