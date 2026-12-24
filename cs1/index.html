@@ -98,9 +98,6 @@
   .sound-waves .bar:nth-child(5){animation-delay:.5s;} .sound-waves .bar:nth-child(6){animation-delay:.6s;}
   .sound-waves .bar:nth-child(7){animation-delay:.7s;}
   @keyframes wave { 0%,100%{transform:scaleY(.3);} 50%{transform:scaleY(1);} }
-  .guidance-transcript-box { width:100%; background:rgba(0,0,0,.03); border:1px solid var(--surface-border);
-    border-radius:var(--radius-md); padding:20px; max-height:180px; overflow-y:auto; margin-bottom:32px;
-    font-size:.95rem; line-height:1.6; color:var(--text-secondary); white-space:pre-wrap; text-align:left; }
   .law-notice-card { width:100%; max-width:480px; background:rgba(245,158,11,.1);
     border:1px solid rgba(245,158,11,.3); border-radius:var(--radius-md); padding:16px;
     text-align:left; margin-bottom:24px; }
@@ -178,7 +175,6 @@
         <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
         <div class="bar"></div><div class="bar"></div><div class="bar"></div>
       </div>
-      <div class="guidance-transcript-box" id="guidance-text"></div>
       <div class="law-notice-card" id="law-notice-card">
         <div style="font-weight:bold; color:#f59e0b; display:flex; align-items:center; gap:8px; margin-bottom:8px;" id="law-title">⚠️ 大阪市の条例に基づく手続き</div>
         <p style="font-size:.9rem; line-height:1.5; color:var(--text-secondary); margin:0;" id="law-desc">この音声案内は、安全なご滞在のために大阪市の条例で義務付けられています。最後までお聞きください。</p>
@@ -248,37 +244,6 @@
 const API_URL = 'https://script.google.com/macros/s/AKfycbyp77AiCcnMm6jX8lfY_kSitRJorYLwtPw7O0U9O5NHCHi3P504ytOKHqQZt0gPAuUJ/exec';
 const FORM_URL = 'https://forms.gle/oZc38434Fxv3RdYH8';
 const FACILITY = 'CS1';
-
-const GUIDANCE_TEXT = {
-  ja: `このたびは当施設をご利用いただき、ありがとうございます。
-チェックインのお手続きの前に、ごみと騒音についてご案内いたします。
-ごみは、「びん・缶・ペットボトル」と「それ以外」に分けて、室内の指定されたごみ箱へ捨ててください。ごみは、廊下や玄関前、道路など、室外には置かないようお願いいたします。
-また、ご宿泊の皆さまに気持ちよくお過ごしいただくため、午後9時以降は、大声での会話やテレビの音量にご配慮いただき、施設の出入口や周辺でも静かにお過ごしください。
-その他、洗濯機やエアコンなどの設備の使い方や、火災などの緊急時の対応方法は、お部屋のハウスルールをご確認ください。
-ご理解とご協力をお願いいたします。
-それでは、お電話を終了し、次のチェックイン手続きへお進みください。`,
-  en: `Thank you for staying with us.
-Before you proceed with the check-in process, we would like to provide some information regarding garbage and noise rules.
-Please separate your garbage into 'bottles, cans, plastic bottles' and 'other waste', and dispose of them in the designated trash bins inside the room. Please do not place garbage outside the room, such as in the hallway, in front of the entrance, or on the street.
-Additionally, to ensure a comfortable stay for everyone, please be mindful of loud conversations and TV volume after 9:00 PM, and please keep quiet around the entrance and surrounding areas of the facility.
-For information on how to use facilities such as the washing machine and air conditioner, as well as emergency procedures in case of fire, please check the house rules in your room.
-Thank you for your understanding and cooperation.
-Now, please end the call and proceed to the next check-in step.`,
-  zh: `感谢您入住本设施。
-在办理入住手续之前，我们向您说明关于垃圾和噪音的相关规定。
-请将垃圾分类为“玻璃瓶、易拉罐、塑料瓶”和“其他垃圾”，并丢弃在室内指定的垃圾箱内。请勿将垃圾放在走廊、玄关前或道路等室外区域。
-此外，为了让所有住客都能舒适度过，请在晚上9点以后注意控制说话声音和电视音量，并在设施出入口及周边保持安静。
-关于洗衣机、空调等设备的使用方法，以及发生火灾等紧急情况时的应对方法，请确认房间内的房屋守则。
-感谢您的理解与配合。
-那么，请挂断电话，继续进行下一步的入住手续。`,
-  ko: `저희 시설을 이용해 주셔서 감사합니다.
-체크인 절차를 진행하기 전에 쓰레기 배출 및 소음에 관해 안내해 드리겠습니다.
-쓰레기는 '병·캔·페트병'과 '그 외 쓰레기'로 분류하여 객실 내 지정된 쓰레기통에 버려주십시오. 복도나 현관 앞, 도로 등 실외에는 쓰레기를 방치하지 않도록 부탁드립니다.
-또한, 모든 투숙객분들이 편안하게 머무르실 수 있도록 오후 9시 이후에는 큰 소리로 대화하거나 TV 볼륨을 높이지 않도록 배려해 주시고, 시설 출입구 및 주변에서도 조용히 지내주시기 바랍니다.
-그 밖에 세탁기, 에어컨 등 비품 사용법이나 화재 등 긴급 상황 시 대처 방법은 객실 내 하우스 룰을 확인해 주십시오.
-이해와 협조를 부탁드립니다.
-그럼 통화를 종료하시고 다음 체크인 절차를 진행해 주시기 바랍니다.`
-};
 
 const I18N = {
   ja: { guidanceTitle:'ご案内', confirmed:'確認しました', playing:'音声案内を再生中です…', played:'音声案内が終了しました',
@@ -405,7 +370,6 @@ function startGuidance() {
   $('btn-call-start-label').textContent = c.call;
   $('btn-call-hangup-label').textContent = c.hang;
   $('btn-call-confirm-label').textContent = c.confirm;
-  $('guidance-text').textContent = GUIDANCE_TEXT[lang];
   const status = $('phone-status');
   status.textContent = c.calling;
   status.className = 'phone-status calling';
