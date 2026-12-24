@@ -229,24 +229,14 @@
         <p style="font-size: 0.9em; margin: 26px auto 0; line-height: 1.9; max-width: 520px;">If you have a Google Account,<br>select “Open Google Form”.</p>
         <p style="font-size: 0.9em; margin: 20px auto 30px; line-height: 1.9; max-width: 520px;">If you cannot register with Google Forms<br>or do not have a Google Account,<br>select “Register by Email”.</p>
         <button id="btn-route-form">Googleフォームを開く / Open Google Form</button>
-        <button id="btn-route-email" style="background: #208b50;">メールで登録 / Register by Email ✉️</button>
-        <p style="margin: 30px auto 0; max-width: 440px; line-height: 1.9; font-size: 0.9em; color: #c62828; font-weight: 700;">「メールで登録」を選択された方は、メール送信後、<br>自動返信メールに記載されたURLにアクセスし、<br>本人確認を完了してください。<br><br>If you selected “Register by Email”,<br>send the email, open the URL in the automatic reply,<br>and complete identity verification.</p>
+        <a id="btn-route-email" href="#" target="_blank" rel="noopener" class="btn" style="background: #208b50;">メールで登録 / Register by Email ✉️</a>
+        <p style="margin: 8px auto 0; max-width: 440px; line-height: 1.9; font-size: 0.9em; color: #c62828; font-weight: 700;">「メールで登録」を選択された方は、メール送信後、<br>自動返信メールに記載されたURLにアクセスし、<br>本人確認を完了してください。<br><br>If you selected “Register by Email”,<br>send the email, open the URL in the automatic reply,<br>and complete identity verification.</p>
       </div>
       <button id="btn-route-verify" class="btn-secondary" style="display:none" data-i18n="toVerify"></button>
       <div class="status" id="route-status"></div>
     </div>
   </section>
 
-  <!-- 3b. Email -->
-  <section class="card step" id="step-email">
-    <h2 data-i18n="emailTitle"></h2>
-    <p class="note" data-i18n="emailBody"></p>
-    <div class="field"><label data-i18n="emailTo"></label><div class="val" id="email-address"></div></div>
-    <div class="field"><label data-i18n="emailSubject"></label><div class="val" id="email-subject"></div></div>
-    <div class="field"><label data-i18n="emailReceipt"></label><div class="val" id="email-receipt"></div></div>
-    <a class="btn" id="email-mailto" href="#" data-i18n="emailOpen"></a>
-    <div class="status" id="email-status"></div>
-  </section>
 
   <!-- 6. Identity verification (same 4-stage display as LN) -->
   <section class="card step" id="step-verify">
@@ -360,28 +350,24 @@ const FACILITY = 'CS1';
 const I18N = {
   ja: { guidanceTitle:'ご案内', confirmed:'確認しました', playing:'音声案内を再生中です…', played:'音声案内が終了しました',
     routeTitle:'登録方法を選択してください', routeForm:'Googleフォームで登録', routeEmail:'メールで登録', toVerify:'本人確認へ進む', preparing:'準備中です…',
-    emailTitle:'メールで登録', emailBody:'下のボタンからメールを作成し、必要事項を入力して、必要な画像を添付して送信してください。送信後、自動返信メールのリンクから本人確認へ進んでください。', emailTo:'宛先', emailSubject:'件名', emailReceipt:'受付ID', emailOpen:'メールを作成する',
     verifyTitle:'本人確認（カメラ撮影）', verifyBody:'登録した電話番号を入力し、撮影を開始してください。カメラが起動して約10秒後にカウントダウンが始まり、自動で撮影されます。スマートフォンを顔の高さに上げてください。', phoneLabel:'電話番号', captureStart:'撮影を開始する',
     phoneRequired:'電話番号を入力してください。', cameraWait:'カメラを起動しています…', cameraReady:'そのままお待ちください。まもなく撮影します。', uploading:'送信中です…', captureCancelled:'撮影がキャンセルされました。もう一度お試しください。',
     saveFailed:'保存を確認できませんでした。電話番号が登録内容と一致しているかご確認のうえ、もう一度お試しください。', commFailed:'通信エラーが発生しました。もう一度お試しください。',
     completeTitle:'チェックインが完了しました', completeBody:'ご協力ありがとうございました。' },
   en: { guidanceTitle:'Information', confirmed:'I understand', playing:'Playing the voice guidance…', played:'The voice guidance has finished.',
     routeTitle:'Choose how to register', routeForm:'Register with Google Form', routeEmail:'Register by email', toVerify:'Proceed to identity verification', preparing:'Preparing…',
-    emailTitle:'Register by email', emailBody:'Create an email with the button below, fill in the required items, attach the required images, and send it. Then follow the link in the auto-reply email for identity verification.', emailTo:'To', emailSubject:'Subject', emailReceipt:'Registration ID', emailOpen:'Create email',
     verifyTitle:'Identity Verification (Camera)', verifyBody:'Enter the phone number you registered and start the camera. About 10 seconds after the camera starts, a countdown begins and the photo is taken automatically. Please raise your smartphone to eye level.', phoneLabel:'Phone number', captureStart:'Start capture',
     phoneRequired:'Please enter your phone number.', cameraWait:'Starting the camera…', cameraReady:'Please wait. The photo will be taken shortly.', uploading:'Sending…', captureCancelled:'Capture was cancelled. Please try again.',
     saveFailed:'We could not confirm the save. Please check that the phone number matches your registration and try again.', commFailed:'A communication error occurred. Please try again.',
     completeTitle:'Check-in complete', completeBody:'Thank you for your cooperation.' },
   zh: { guidanceTitle:' 안내', confirmed:'已确认', playing:'正在播放语音 안내…', played:'语音 안내已结束。',
     routeTitle:'请选择登记方式', routeForm:'通过Google表单登记', routeEmail:'通过邮件登记', toVerify:'进入身份验证', preparing:'准备中…',
-    emailTitle:'通过邮件登记', emailBody:'请通过下方按钮创建邮件，填写必要事项并附上所需图片后发送。发送后，请通过自动回复邮件中的链接进入身份验证。', emailTo:'收件人', emailSubject:'主题', emailReceipt:'受理ID', emailOpen:'创建邮件',
     verifyTitle:'身份验证（拍照）', verifyBody:'请输入登记的电话号码并开始拍照。相机启动约10秒后开始倒计时并自动拍照。请将手机举至与脸部等高的位置。', phoneLabel:'电话号码', captureStart:'开始拍照',
     phoneRequired:'请输入电话号码。', cameraWait:'正在启动相机…', cameraReady:'请稍候，即将拍照。', uploading:'发送中…', captureCancelled:'拍照已取消，请重试。',
     saveFailed:'未能确认保存。请确认电话号码与登记内容一致后重试。', commFailed:'发生通信错误，请重试。',
     completeTitle:'入住手续已完成', completeBody:'感谢您的配合。' },
   ko: { guidanceTitle:'안내', confirmed:'확인했습니다', playing:'음성 안내를 재생 중입니다…', played:'음성 안내가 종료되었습니다.',
     routeTitle:'등록 방법을 선택해 주십시오', routeForm:'Google 양식으로 등록', routeEmail:'이메일로 등록', toVerify:'본인 확인으로 진행', preparing:'준비 중입니다…',
-    emailTitle:'이메일로 등록', emailBody:'아래 버튼으로 이메일을 작성하여 필요 사항을 입력하고 필요한 이미지를 첨부하여 보내주십시오. 발송 후 자동 회신 메일의 링크에서 본인 확인으로 진행해 주십시오.', emailTo:'받는 사람', emailSubject:'제목', emailReceipt:'접수 ID', emailOpen:'이메일 작성하기',
     verifyTitle:'본인 확인（카메라 촬영）', verifyBody:'등록한 전화번호를 입력하고 촬영을 시작해 주십시오. 카메라가 켜지고 약 10초 후 카운트다운이 시작되어 자동으로 촬영됩니다. 스마트폰을 얼굴 높이까지 올려주십시오.', phoneLabel:'전화번호', captureStart:'촬영 시작하기',
     phoneRequired:'전화번호를 입력해 주십시오.', cameraWait:'카메라를 켜는 중입니다…', cameraReady:'잠시 기다려 주십시오. 곧 촬영합니다.', uploading:'전송 중입니다…', captureCancelled:'촬영이 취소되었습니다. 다시 시도해 주십시오.',
     saveFailed:'저장을 확인하지 못했습니다. 전화번호가 등록 내용과 일치하는지 확인 후 다시 시도해 주십시오.', commFailed:'통신 오류가 발생했습니다. 다시 시도해 주십시오.',
@@ -652,7 +638,7 @@ $('btn-call-hangup').addEventListener('click', () => {
   $('btn-call-confirm').style.display = 'flex';
 });
 
-$('btn-call-confirm').addEventListener('click', () => showStep('step-route'));
+$('btn-call-confirm').addEventListener('click', () => { showStep('step-route'); prepareEmailLink(); });
 
 // --- Route ---
 $('btn-route-form').addEventListener('click', async () => {
@@ -673,21 +659,34 @@ $('btn-route-verify').addEventListener('click', () => {
   proceedToVerification();
 });
 
-$('btn-route-email').addEventListener('click', async () => {
+// Email registration: same as LN — no separate screen; the route button
+// opens the mail app directly via mailto. CS1 needs a reception ID from
+// begin_email, so fetch it ahead when the route screen is shown and set
+// the mailto href before the tap (keeps the tap a direct mailto open).
+let emailLinkPromise = null;
+function prepareEmailLink() {
+  if (emailLinkPromise) return emailLinkPromise;
+  emailLinkPromise = (async () => {
+    const r = await api({ action: 'begin_email' });
+    if (!r || !r.address) throw new Error('begin_email failed');
+    $('btn-route-email').href = 'mailto:' + encodeURIComponent(r.address)
+      + '?subject=' + encodeURIComponent(r.subject || '')
+      + '&body=' + encodeURIComponent(r.body || '');
+    return true;
+  })();
+  emailLinkPromise.catch(() => { emailLinkPromise = null; });
+  return emailLinkPromise;
+}
+$('btn-route-email').addEventListener('click', async (e) => {
+  if ($('btn-route-email').href.startsWith('mailto:')) return; // ready: direct open, same as LN
+  e.preventDefault();
   if (busy) return; busy = true;
   $('route-status').textContent = t('preparing');
   try {
-    const r = await api({ action: 'begin_email' });
-    if (!r || !r.address) throw new Error('begin_email failed');
-    $('email-address').textContent = r.address;
-    $('email-subject').textContent = r.subject || '';
-    const m = (r.subject || '').match(/CS1-[0-9A-Fa-f]+/);
-    $('email-receipt').textContent = m ? m[0] : '';
-    $('email-mailto').href = 'mailto:' + encodeURIComponent(r.address)
-      + '?subject=' + encodeURIComponent(r.subject || '')
-      + '&body=' + encodeURIComponent(r.body || '');
-    showStep('step-email');
-  } catch (e) {
+    await prepareEmailLink();
+    $('route-status').textContent = '';
+    window.location.href = $('btn-route-email').href;
+  } catch (err) {
     $('route-status').textContent = t('commFailed');
   }
   busy = false;
