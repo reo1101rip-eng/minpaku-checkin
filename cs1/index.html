@@ -377,6 +377,7 @@ document.querySelectorAll('.lang-btn').forEach(btn => {
     document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('selected'));
     btn.classList.add('selected');
     lang = btn.dataset.lang;
+    if (lang === 'ja') prefetchJaAudio();
     const startBtn = $('start-btn');
     startBtn.removeAttribute('disabled');
     startBtn.textContent = { ja:'確定', en:'Confirm', zh:'确定', ko:'확정' }[lang] || '確定';
@@ -389,6 +390,7 @@ const INTRO_TEXTS = {
   ko: { title:'체크인 프로세스', step1:'중요 사항 음성 안내', step2:'Google 설문지 응답', step3:'본인 확인', btn:'1단계부터 시작하기' }
 };
 $('start-btn').addEventListener('click', () => {
+  if (lang === 'ja') prefetchJaAudio();
   applyI18n();
   const texts = INTRO_TEXTS[lang] || INTRO_TEXTS.ja;
   $('intro-title').textContent = texts.title;
@@ -402,6 +404,44 @@ $('btn-intro-start').addEventListener('click', () => { startGuidance(); playGuid
 
 let guidanceAudio = null;
 let callTimer = null;
+let jaAudioSrc = '';
+let jaAudioPromise = null;
+let guidanceAttempt = 0;
+const SILENT_AUDIO = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+
+// Fetch the Japanese guidance audio ahead of time so that play() can be
+// called synchronously inside the user's tap (iOS blocks async autoplay).
+function prefetchJaAudio() {
+  if (jaAudioSrc) return Promise.resolve(jaAudioSrc);
+  if (jaAudioPromise) return jaAudioPromise;
+  jaAudioPromise = api({ action: 'guidance_audio_ja' })
+    .then(r => {
+      jaAudioSrc = r && r.audio ? r.audio : '';
+      if (!jaAudioSrc) jaAudioPromise = null;
+      return jaAudioSrc;
+    })
+    .catch(() => { jaAudioPromise = null; return ''; });
+  return jaAudioPromise;
+}
+
+function ensureGuidanceAudio() {
+  if (!guidanceAudio) {
+    guidanceAudio = new Audio();
+    guidanceAudio.preload = 'auto';
+    guidanceAudio.onended = () => {
+      if (guidanceAudio.src && guidanceAudio.src.indexOf('data:audio/wav') !== 0) showHangupButton();
+    };
+    guidanceAudio.onerror = () => {
+      if (guidanceAudio.src && guidanceAudio.src.indexOf('data:audio/wav') !== 0) showCallButton();
+    };
+    guidanceAudio.onloadedmetadata = () => {
+      if (!guidanceAudio.duration) return;
+      guidanceAudio.playbackRate = 1.15;
+      $('countdown-label').textContent = ct().remaining(Math.ceil(guidanceAudio.duration / 1.15));
+    };
+  }
+  return guidanceAudio;
+}
 
 function startGuidance() {
   applyI18n();
@@ -414,11 +454,11 @@ function startGuidance() {
   $('btn-call-hangup-label').textContent = c.hang;
   $('btn-call-confirm-label').textContent = c.confirm;
   const status = $('phone-status');
-  status.textContent = c.active;
-  status.className = 'phone-status';
+  status.textContent = c.calling;
+  status.className = 'phone-status calling';
   $('countdown-label').textContent = c.remaining('--');
   $('water-fill').style.height = '0%';
-  $('sound-waves').classList.remove('inactive');
+  $('sound-waves').classList.add('inactive');
   $('btn-call-start').style.display = 'none';
   $('btn-call-start').disabled = false;
   $('btn-call-hangup').style.display = 'none';
@@ -439,6 +479,21 @@ function showHangupButton() {
   status.className = 'phone-status';
 }
 
+// Playback could not start: offer manual retry instead of ending at 0 sec.
+function showCallButton() {
+  clearInterval(callTimer); callTimer = null;
+  $('water-fill').style.height = '0%';
+  $('countdown-label').textContent = ct().remaining('--');
+  $('sound-waves').classList.add('inactive');
+  $('btn-call-start').disabled = false;
+  $('btn-call-start').style.display = 'flex';
+  $('btn-call-hangup').style.display = 'none';
+  $('btn-call-confirm').style.display = 'none';
+  const status = $('phone-status');
+  status.textContent = ct().calling;
+  status.className = 'phone-status calling';
+}
+
 function updateCallTimer() {
   if (!guidanceAudio || !guidanceAudio.duration) return;
   const elapsed = guidanceAudio.currentTime;
@@ -451,43 +506,60 @@ function updateCallTimer() {
   $('phone-status').textContent = ct().connected(min, sec);
 }
 
-async function playGuidance() {
-  $('btn-call-start').disabled = true;
-  const status = $('phone-status');
-  try {
-    let src = '';
-    if (lang === 'ja') {
-      const r = await api({ action: 'guidance_audio_ja' });
-      src = r && r.audio ? r.audio : '';
-    } else {
-      src = window.CS1_AUDIO && window.CS1_AUDIO['guidance_' + lang] ? window.CS1_AUDIO['guidance_' + lang] : '';
-    }
-    if (!src) throw new Error('no audio');
-    guidanceAudio = new Audio(src);
-    guidanceAudio.playbackRate = 1.15;
-    guidanceAudio.onended = () => showHangupButton();
-    guidanceAudio.onerror = () => showHangupButton();
-    guidanceAudio.onloadedmetadata = () => {
-      guidanceAudio.playbackRate = 1.15;
-      $('countdown-label').textContent = ct().remaining(Math.ceil(guidanceAudio.duration / 1.15));
-    };
-    await guidanceAudio.play();
-    guidanceAudio.playbackRate = 1.15;
-    $('btn-call-start').style.display = 'none';
-    status.textContent = ct().active;
-    status.className = 'phone-status';
-    $('sound-waves').classList.remove('inactive');
-    clearInterval(callTimer);
-    callTimer = setInterval(updateCallTimer, 250);
-    updateCallTimer();
-  } catch (e) {
-    // Audio unavailable: same as LN, let the guest hang up and proceed.
-    showHangupButton();
+function playGuidanceSrc(src, attempt) {
+  const audio = ensureGuidanceAudio();
+  if (audio.src !== src) audio.src = src;
+  audio.playbackRate = 1.15;
+  // Called synchronously from the tap handler when the audio is ready,
+  // so iOS treats it as user-initiated playback.
+  const played = audio.play();
+  if (played && played.catch) {
+    played.then(() => {
+      if (attempt !== guidanceAttempt) return;
+      audio.playbackRate = 1.15;
+      $('btn-call-start').style.display = 'none';
+      const status = $('phone-status');
+      status.textContent = ct().active;
+      status.className = 'phone-status';
+      $('sound-waves').classList.remove('inactive');
+      clearInterval(callTimer);
+      callTimer = setInterval(updateCallTimer, 250);
+      updateCallTimer();
+    }).catch(() => {
+      if (attempt === guidanceAttempt) showCallButton();
+    });
   }
+}
+
+function playGuidance() {
+  const attempt = ++guidanceAttempt;
+  $('btn-call-start').disabled = true;
+  const src = lang === 'ja'
+    ? jaAudioSrc
+    : (window.CS1_AUDIO && window.CS1_AUDIO['guidance_' + lang] ? window.CS1_AUDIO['guidance_' + lang] : '');
+  if (src) {
+    playGuidanceSrc(src, attempt);
+    return;
+  }
+  if (lang !== 'ja') { showCallButton(); return; }
+  // Japanese audio not fetched yet: unlock this audio element inside the
+  // tap with a silent clip, then play the real audio on the same element
+  // once the fetch completes. If that is still blocked, show the manual
+  // call button so the guest can retry with a tap.
+  const audio = ensureGuidanceAudio();
+  audio.src = SILENT_AUDIO;
+  const unlocked = audio.play();
+  if (unlocked && unlocked.catch) unlocked.catch(() => {});
+  prefetchJaAudio().then(fetched => {
+    if (attempt !== guidanceAttempt) return;
+    if (fetched) playGuidanceSrc(fetched, attempt);
+    else showCallButton();
+  });
 }
 $('btn-call-start').addEventListener('click', playGuidance);
 
 $('btn-call-hangup').addEventListener('click', () => {
+  guidanceAttempt++;
   if (guidanceAudio) { guidanceAudio.pause(); guidanceAudio.currentTime = 0; }
   clearInterval(callTimer); callTimer = null;
   $('sound-waves').classList.add('inactive');
