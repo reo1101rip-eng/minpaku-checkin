@@ -8,9 +8,17 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; background: #f4f6f8; color: #1f2937; min-height: 100vh; }
   .wrap { max-width: 560px; margin: 0 auto; padding: 20px 16px 48px; }
-  header { text-align: center; padding: 24px 0 8px; }
-  header .facility { font-size: 1.35rem; font-weight: 700; line-height: 1.4; }
-  header .sub { color: #6b7280; margin-top: 4px; font-size: .95rem; }
+  .kiosk-header { display:flex; justify-content:space-between; align-items:center;
+    padding:16px 24px; background:var(--surface-glass); backdrop-filter:blur(16px);
+    border:1px solid var(--surface-border); border-radius:var(--radius-md);
+    margin-bottom:24px; box-shadow:var(--shadow-sm); }
+  .kiosk-logo { display:flex; align-items:center; gap:12px; font-size:1.4rem;
+    font-weight:700; letter-spacing:-.5px; }
+  .kiosk-logo .key { font-size:1.6rem; }
+  .kiosk-logo span { background:linear-gradient(135deg,var(--text-primary) 0%,var(--primary) 100%);
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+  .hotel-info { text-align:right; }
+  .kiosk-footer { text-align:center; font-size:.8rem; color:var(--text-muted); padding:16px; }
   .card { background: #fff; border-radius: 16px; padding: 24px 20px; margin-top: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
   .step { display: none; }
   .step.active { display: block; }
@@ -40,7 +48,8 @@
     --success:hsl(var(--hue-success),80%,38%); --danger:hsl(var(--hue-danger),80%,52%);
     --surface-border:rgba(0,0,0,.07); --text-primary:hsl(222,35%,15%);
     --text-secondary:hsl(222,15%,38%); --text-muted:hsl(222,10%,58%);
-    --radius-sm:8px; --radius-md:16px; }
+    --radius-sm:8px; --radius-md:16px; --surface-glass:rgba(255,255,255,.72);
+    --shadow-sm:0 2px 8px rgba(0,0,0,.04); }
   .step-title { font-size:1.8rem; font-weight:700; text-align:center; margin-bottom:8px; color:var(--text-primary); }
   .step-subtitle { font-size:.95rem; text-align:center; color:var(--text-secondary); margin-bottom:32px; line-height:1.6; }
   #step-lang .lang-grid { gap:20px; margin-bottom:24px; }
@@ -110,10 +119,15 @@
 </style>
 </head>
 <body>
+  <!-- LINE Browser Warning Banner -->
+  <div id="line-browser-warning" style="display:none; background:#ffebeb; color:#d93025; padding:16px 20px; font-size:.95rem; font-weight:600; text-align:center; border-bottom:1px solid #ffd1d1; line-height:1.5; z-index:9999; position:relative;">
+    ⚠️ LINEのアプリ内ブラウザでは自動音声や本人確認カメラが正常に動作しません。<br>
+    画面右上のメニュー（「...」や共有ボタン）から<strong>「デフォルトのブラウザで開く」</strong>または<strong>「Safariで開く」</strong>を選択してください。
+  </div>
 <div class="wrap">
-  <header>
-    <div class="facility">Casa Stella 1 Aquarius by Liaison</div>
-    <div class="sub">Smart Check-in</div>
+  <header class="kiosk-header">
+    <div class="kiosk-logo"><span class="key">🔑</span><span>Smart Check-in</span></div>
+    <div class="hotel-info"><img src="data:image/png;base64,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" alt="Liaison Hotel Management" style="display:block;width:88px;height:auto;"></div>
   </header>
 
   <!-- 1. Language -->
@@ -145,23 +159,39 @@
     <button class="start-btn" id="start-btn" disabled>確定</button>
   </section>
 
-  <!-- 2. Voice guidance (original CS1 call screen) -->
+
+  <!-- 2. Process introduction (common to all facilities, same as LN) -->
+  <section class="card step" id="step-intro">
+    <h2 class="step-title" id="intro-title">チェックインプロセス</h2>
+    <div class="process-steps" style="display:flex; flex-direction:column; gap:20px; width:100%; max-width:450px; margin:30px auto;">
+      <div class="process-step-item" style="display:flex; align-items:center; gap:16px; background:rgba(255,255,255,.05); padding:16px; border-radius:var(--radius-md); border:1px solid var(--surface-border);">
+        <div style="background:var(--primary); width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:bold; color:white; flex-shrink:0;">1</div>
+        <div style="text-align:left;"><div style="font-weight:bold; font-size:1.1rem;" id="intro-step1">重要事項音声案内</div></div>
+      </div>
+      <div class="process-step-item" style="display:flex; align-items:center; gap:16px; background:rgba(255,255,255,.05); padding:16px; border-radius:var(--radius-md); border:1px solid var(--surface-border);">
+        <div style="background:var(--primary); width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:bold; color:white; flex-shrink:0;">2</div>
+        <div style="text-align:left;"><div style="font-weight:bold; font-size:1.1rem;" id="intro-step2">Googleフォーム回答</div></div>
+      </div>
+      <div class="process-step-item" style="display:flex; align-items:center; gap:16px; background:rgba(255,255,255,.05); padding:16px; border-radius:var(--radius-md); border:1px solid var(--surface-border);">
+        <div style="background:var(--primary); width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:bold; color:white; flex-shrink:0;">3</div>
+        <div style="text-align:left;"><div style="font-weight:bold; font-size:1.1rem;" id="intro-step3">ご本人様確認</div></div>
+      </div>
+    </div>
+    <button class="start-btn" id="btn-intro-start" style="max-width:400px; margin-left:auto; margin-right:auto;">１から開始する</button>
+  </section>
+
+  <!-- 3. Voice guidance (common to all facilities, same as LN) -->
   <section class="card step" id="step-guidance">
     <h2 class="step-title" id="call-title">自動音声ガイド通話</h2>
-    <p class="step-subtitle" id="call-subtitle">ゴミ・騒音についての説明を聞いてください</p>
     <div class="phone-kiosk">
       <div class="connection-info-box">
-        <div style="display:flex; align-items:center; gap:8px; justify-content:center;">
-          <span style="color:var(--primary);">🌐</span>
-          <span id="connection-status-text">当施設の「AI自動音声窓口」と接続されています</span>
-        </div>
         <span style="color:var(--success); font-weight:bold;" id="free-call-text">(この通話は無料です)</span>
       </div>
       <div class="phone-avatar-container">
         <div class="phone-avatar"><svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></div>
         <div class="phone-avatar-glow"></div>
       </div>
-      <div class="phone-status calling" id="phone-status">発信中</div>
+      <div class="phone-status calling" id="phone-status">発信中...</div>
       <div style="display:flex; flex-direction:column; align-items:center; margin:16px 0;">
         <div class="glass-container">
           <div class="glass-water" id="water-fill">
@@ -180,7 +210,7 @@
         <p style="font-size:.9rem; line-height:1.5; color:var(--text-secondary); margin:0;" id="law-desc">この音声案内は、安全なご滞在のために大阪市の条例で義務付けられています。最後までお聞きください。</p>
       </div>
       <div class="phone-actions">
-        <button class="phone-btn phone-btn-call" id="btn-call-start">📞 <span id="btn-call-start-label">電話をかける</span></button>
+        <button class="phone-btn phone-btn-call" id="btn-call-start" style="display:none;">📞 <span id="btn-call-start-label">電話をかける</span></button>
         <button class="phone-btn phone-btn-hangup" id="btn-call-hangup" style="display:none;">📴 <span id="btn-call-hangup-label">通話を終了する</span></button>
         <button class="start-btn" id="btn-call-confirm" style="display:none; max-width:400px; background:linear-gradient(135deg,#28a745,#218838); box-shadow:0 4px 15px rgba(40,167,69,.3);">✅ <span id="btn-call-confirm-label">注意事項を確認しました</span></button>
       </div>
@@ -236,6 +266,10 @@
     <h2 data-i18n="completeTitle"></h2>
     <p class="note" style="text-align:center" data-i18n="completeBody"></p>
   </section>
+
+  <footer class="kiosk-footer">
+    <div>&copy; 2026 Osaka Minpaku Stay. Kiosk Terminal Mode.</div>
+  </footer>
 </div>
 
 <script src="audio-data.js"></script>
@@ -285,6 +319,10 @@ I18N.zh.playing = '正在播放语音说明…';
 I18N.zh.played = '语音说明已结束。';
 
 let lang = 'ja';
+if (/Line/i.test(navigator.userAgent)) {
+  const warningBanner = document.getElementById('line-browser-warning');
+  if (warningBanner) warningBanner.style.display = 'block';
+}
 const params = new URLSearchParams(location.search);
 let source = params.get('source') === 'email' ? 'email' : 'google_form';
 let emailToken = params.get('token') || '';
@@ -353,7 +391,23 @@ document.querySelectorAll('.lang-btn').forEach(btn => {
     startBtn.textContent = { ja:'確定', en:'Confirm', zh:'确定', ko:'확정' }[lang] || '確定';
   });
 });
-$('start-btn').addEventListener('click', () => startGuidance());
+const INTRO_TEXTS = {
+  ja: { title:'チェックインプロセス', step1:'重要事項音声案内', step2:'Googleフォーム回答', step3:'ご本人様確認', btn:'１から開始する' },
+  en: { title:'Check-in Process', step1:'Important Voice Guidance', step2:'Fill out Google Form', step3:'Identity Verification', btn:'Start from Step 1' },
+  zh: { title:'入住流程', step1:'重要事项语音指南', step2:'填写 Google 表单', step3:'身份验证', btn:'从步骤 1 开始' },
+  ko: { title:'체크인 프로세스', step1:'중요 사항 음성 안내', step2:'Google 설문지 응답', step3:'본인 확인', btn:'1단계부터 시작하기' }
+};
+$('start-btn').addEventListener('click', () => {
+  applyI18n();
+  const texts = INTRO_TEXTS[lang] || INTRO_TEXTS.ja;
+  $('intro-title').textContent = texts.title;
+  $('intro-step1').textContent = texts.step1;
+  $('intro-step2').textContent = texts.step2;
+  $('intro-step3').textContent = texts.step3;
+  $('btn-intro-start').textContent = texts.btn;
+  showStep('step-intro');
+});
+$('btn-intro-start').addEventListener('click', () => { startGuidance(); playGuidance(); });
 
 let guidanceAudio = null;
 let callTimer = null;
@@ -362,8 +416,6 @@ function startGuidance() {
   applyI18n();
   const c = ct();
   $('call-title').textContent = c.title;
-  $('call-subtitle').textContent = c.sub;
-  $('connection-status-text').textContent = c.connection;
   $('free-call-text').textContent = c.free;
   $('law-title').textContent = c.lawTitle;
   $('law-desc').textContent = c.lawDesc;
@@ -371,12 +423,12 @@ function startGuidance() {
   $('btn-call-hangup-label').textContent = c.hang;
   $('btn-call-confirm-label').textContent = c.confirm;
   const status = $('phone-status');
-  status.textContent = c.calling;
-  status.className = 'phone-status calling';
+  status.textContent = c.active;
+  status.className = 'phone-status';
   $('countdown-label').textContent = c.remaining('--');
   $('water-fill').style.height = '0%';
-  $('sound-waves').classList.add('inactive');
-  $('btn-call-start').style.display = 'flex';
+  $('sound-waves').classList.remove('inactive');
+  $('btn-call-start').style.display = 'none';
   $('btn-call-start').disabled = false;
   $('btn-call-hangup').style.display = 'none';
   $('btn-call-confirm').style.display = 'none';
@@ -408,11 +460,9 @@ function updateCallTimer() {
   $('phone-status').textContent = ct().connected(min, sec);
 }
 
-$('btn-call-start').addEventListener('click', async () => {
+async function playGuidance() {
   $('btn-call-start').disabled = true;
   const status = $('phone-status');
-  status.textContent = ct().calling;
-  status.className = 'phone-status calling';
   try {
     let src = '';
     if (lang === 'ja') {
@@ -440,10 +490,11 @@ $('btn-call-start').addEventListener('click', async () => {
     callTimer = setInterval(updateCallTimer, 250);
     updateCallTimer();
   } catch (e) {
-    // Audio unavailable: same as original, let the guest hang up and proceed.
+    // Audio unavailable: same as LN, let the guest hang up and proceed.
     showHangupButton();
   }
-});
+}
+$('btn-call-start').addEventListener('click', playGuidance);
 
 $('btn-call-hangup').addEventListener('click', () => {
   if (guidanceAudio) { guidanceAudio.pause(); guidanceAudio.currentTime = 0; }
