@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casa Stella 1 Aquarius by Liaison | Check-in</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; background: #f4f6f8; color: #1f2937; min-height: 100vh; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 20px 16px 48px; }
+  header { text-align: center; padding: 24px 0 8px; }
+  header .facility { font-size: 1.35rem; font-weight: 700; line-height: 1.4; }
+  header .sub { color: #6b7280; margin-top: 4px; font-size: .95rem; }
+  .card { background: #fff; border-radius: 16px; padding: 24px 20px; margin-top: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+  .step { display: none; }
+  .step.active { display: block; }
+  h2 { font-size: 1.2rem; margin-bottom: 16px; text-align: center; }
+  .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  button, .btn { display: block; width: 100%; padding: 16px; font-size: 1.1rem; font-weight: 600; border: none; border-radius: 12px; background: #2563eb; color: #fff; cursor: pointer; text-align: center; text-decoration: none; margin-top: 12px; }
+  button:disabled { background: #9ca3af; cursor: default; }
+  .btn-secondary { background: #e5e7eb; color: #1f2937; }
+  .lang-btn { background: #eef2ff; color: #1f2937; border: 2px solid #c7d2fe; font-size: 1.2rem; padding: 22px 8px; margin-top: 0; }
+  .guidance { white-space: pre-wrap; line-height: 1.9; font-size: 1.02rem; background: #f9fafb; border-radius: 12px; padding: 16px; }
+  .status { text-align: center; color: #6b7280; margin: 14px 0 4px; min-height: 1.4em; }
+  .note { line-height: 1.8; font-size: 1rem; }
+  .field { margin-top: 14px; }
+  .field label { display: block; font-size: .9rem; color: #6b7280; margin-bottom: 6px; }
+  .field .val { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; word-break: break-all; user-select: all; font-size: 1rem; }
+  input[type=tel] { width: 100%; padding: 16px; font-size: 1.25rem; border: 2px solid #d1d5db; border-radius: 12px; text-align: center; letter-spacing: .05em; }
+  .video-box { position: relative; background: #111; border-radius: 14px; overflow: hidden; aspect-ratio: 4/3; display: none; margin-top: 12px; }
+  .video-box video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+  .countdown { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 6rem; font-weight: 800; color: #fff; text-shadow: 0 2px 16px rgba(0,0,0,.7); pointer-events: none; }
+  .error { display: none; background: #fef2f2; color: #b91c1c; border-radius: 12px; padding: 14px; margin-top: 14px; line-height: 1.7; }
+  .complete-icon { text-align: center; font-size: 3.2rem; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="facility">Casa Stella 1 Aquarius by Liaison</div>
+    <div class="sub">Smart Check-in</div>
+  </header>
+
+  <!-- 1. Language -->
+  <section class="card step" id="step-lang">
+    <h2 id="lang-title">言語を選択してください<br>Please select your language</h2>
+    <div class="lang-grid">
+      <button class="lang-btn" data-lang="ja">日本語</button>
+      <button class="lang-btn" data-lang="en">English</button>
+      <button class="lang-btn" data-lang="zh">中文</button>
+      <button class="lang-btn" data-lang="ko">한국어</button>
+    </div>
+  </section>
+
+  <!-- 2. Voice guidance -->
+  <section class="card step" id="step-guidance">
+    <h2 data-i18n="guidanceTitle"></h2>
+    <div class="guidance" id="guidance-text"></div>
+    <div class="status" id="guidance-status"></div>
+    <button id="btn-guidance-confirm" disabled data-i18n="confirmed"></button>
+  </section>
+
+  <!-- 3. Notes + route -->
+  <section class="card step" id="step-route">
+    <h2 data-i18n="notesTitle"></h2>
+    <p class="note" data-i18n="notesBody"></p>
+    <button id="btn-notes-confirm" data-i18n="notesConfirm"></button>
+    <div id="route-box" style="display:none">
+      <h2 style="margin-top:28px" data-i18n="routeTitle"></h2>
+      <button id="btn-route-form" data-i18n="routeForm"></button>
+      <button id="btn-route-email" class="btn-secondary" data-i18n="routeEmail"></button>
+      <button id="btn-route-verify" class="btn-secondary" style="display:none" data-i18n="toVerify"></button>
+      <div class="status" id="route-status"></div>
+    </div>
+  </section>
+
+  <!-- 3b. Email -->
+  <section class="card step" id="step-email">
+    <h2 data-i18n="emailTitle"></h2>
+    <p class="note" data-i18n="emailBody"></p>
+    <div class="field"><label data-i18n="emailTo"></label><div class="val" id="email-address"></div></div>
+    <div class="field"><label data-i18n="emailSubject"></label><div class="val" id="email-subject"></div></div>
+    <div class="field"><label data-i18n="emailReceipt"></label><div class="val" id="email-receipt"></div></div>
+    <a class="btn" id="email-mailto" href="#" data-i18n="emailOpen"></a>
+    <div class="status" id="email-status"></div>
+  </section>
+
+  <!-- 4. Verification -->
+  <section class="card step" id="step-verify">
+    <h2 data-i18n="verifyTitle"></h2>
+    <p class="note" data-i18n="verifyBody"></p>
+    <div class="field">
+      <label data-i18n="phoneLabel"></label>
+      <input type="tel" id="phone-input" inputmode="tel" autocomplete="tel" placeholder="090-0000-0000">
+    </div>
+    <div class="video-box" id="video-box">
+      <video id="camera-video" autoplay playsinline muted></video>
+      <div class="countdown" id="countdown"></div>
+    </div>
+    <div class="status" id="verify-status"></div>
+    <button id="btn-capture" data-i18n="captureStart"></button>
+    <div class="error" id="verify-error"></div>
+    <input type="file" id="fallback-input" accept="image/*" capture="user" style="display:none">
+  </section>
+
+  <!-- 5. Complete -->
+  <section class="card step" id="step-complete">
+    <div class="complete-icon">✓</div>
+    <h2 data-i18n="completeTitle"></h2>
+    <p class="note" style="text-align:center" data-i18n="completeBody"></p>
+  </section>
+</div>
+
+<script src="audio-data.js"></script>
+<script>
+'use strict';
+const API_URL = 'https://script.google.com/macros/s/AKfycbyp77AiCcnMm6jX8lfY_kSitRJorYLwtPw7O0U9O5NHCHi3P504ytOKHqQZt0gPAuUJ/exec';
+const FORM_URL = 'https://forms.gle/oZc38434Fxv3RdYH8';
+const FACILITY = 'CS1';
+
+const GUIDANCE_TEXT = {
+  ja: `このたびは当施設をご利用いただき、ありがとうございます。
+チェックインのお手続きの前に、ごみと騒音についてご案内いたします。
+ごみは、「びん・缶・ペットボトル」と「それ以外」に分けて、室内の指定されたごみ箱へ捨ててください。ごみは、廊下や玄関前、道路など、室外には置かないようお願いいたします。
+また、ご宿泊の皆さまに気持ちよくお過ごしいただくため、午後9時以降は、大声での会話やテレビの音量にご配慮いただき、施設の出入口や周辺でも静かにお過ごしください。
+その他、洗濯機やエアコンなどの設備の使い方や、火災などの緊急時の対応方法は、お部屋のハウスルールをご確認ください。
+ご理解とご協力をお願いいたします。
+それでは、お電話を終了し、次のチェックイン手続きへお進みください。`,
+  en: `Thank you for staying with us.
+Before you proceed with the check-in process, we would like to provide some information regarding garbage and noise rules.
+Please separate your garbage into 'bottles, cans, plastic bottles' and 'other waste', and dispose of them in the designated trash bins inside the room. Please do not place garbage outside the room, such as in the hallway, in front of the entrance, or on the street.
+Additionally, to ensure a comfortable stay for everyone, please be mindful of loud conversations and TV volume after 9:00 PM, and please keep quiet around the entrance and surrounding areas of the facility.
+For information on how to use facilities such as the washing machine and air conditioner, as well as emergency procedures in case of fire, please check the house rules in your room.
+Thank you for your understanding and cooperation.
+Now, please end the call and proceed to the next check-in step.`,
+  zh: `感谢您入住本设施。
+在办理入住手续之前，我们向您说明关于垃圾和噪音的相关规定。
+请将垃圾分类为“玻璃瓶、易拉罐、塑料瓶”和“其他垃圾”，并丢弃在室内指定的垃圾箱内。请勿将垃圾放在走廊、玄关前或道路等室外区域。
+此外，为了让所有住客都能舒适度过，请在晚上9点以后注意控制说话声音和电视音量，并在设施出入口及周边保持安静。
+关于洗衣机、空调等设备的使用方法，以及发生火灾等紧急情况时的应对方法，请确认房间内的房屋守则。
+感谢您的理解与配合。
+那么，请挂断电话，继续进行下一步的入住手续。`,
+  ko: `저희 시설을 이용해 주셔서 감사합니다.
+체크인 절차를 진행하기 전에 쓰레기 배출 및 소음에 관해 안내해 드리겠습니다.
+쓰레기는 '병·캔·페트병'과 '그 외 쓰레기'로 분류하여 객실 내 지정된 쓰레기통에 버려주십시오. 복도나 현관 앞, 도로 등 실외에는 쓰레기를 방치하지 않도록 부탁드립니다.
+또한, 모든 투숙객분들이 편안하게 머무르실 수 있도록 오후 9시 이후에는 큰 소리로 대화하거나 TV 볼륨을 높이지 않도록 배려해 주시고, 시설 출입구 및 주변에서도 조용히 지내주시기 바랍니다.
+그 밖에 세탁기, 에어컨 등 비품 사용법이나 화재 등 긴급 상황 시 대처 방법은 객실 내 하우스 룰을 확인해 주십시오.
+이해와 협조를 부탁드립니다.
+그럼 통화를 종료하시고 다음 체크인 절차를 진행해 주시기 바랍니다.`
+};
+
+const I18N = {
+  ja: { guidanceTitle:'ご案内', confirmed:'確認しました', playing:'音声案内を再生中です…', played:'音声案内が終了しました',
+    notesTitle:'注意事項', notesBody:'チェックイン手続きに進む前に、ごみは室内のごみ箱へ分別して捨て、午後9時以降は話し声やテレビの音量にご配慮ください。設備の使い方や緊急時の対応は、お部屋のハウスルールをご確認ください。', notesConfirm:'注意事項を確認しました',
+    routeTitle:'登録方法を選択してください', routeForm:'Googleフォームで登録', routeEmail:'メールで登録', toVerify:'本人確認へ進む', preparing:'準備中です…',
+    emailTitle:'メールで登録', emailBody:'下のボタンからメールを作成し、必要事項を入力して、必要な画像を添付して送信してください。送信後、自動返信メールのリンクから本人確認へ進んでください。', emailTo:'宛先', emailSubject:'件名', emailReceipt:'受付ID', emailOpen:'メールを作成する',
+    verifyTitle:'本人確認（カメラ撮影）', verifyBody:'登録した電話番号を入力し、撮影を開始してください。カメラが起動して約10秒後にカウントダウンが始まり、自動で撮影されます。スマートフォンを顔の高さに上げてください。', phoneLabel:'電話番号', captureStart:'撮影を開始する',
+    phoneRequired:'電話番号を入力してください。', cameraWait:'カメラを起動しています…', cameraReady:'そのままお待ちください。まもなく撮影します。', uploading:'送信中です…', captureCancelled:'撮影がキャンセルされました。もう一度お試しください。',
+    saveFailed:'保存を確認できませんでした。電話番号が登録内容と一致しているかご確認のうえ、もう一度お試しください。', commFailed:'通信エラーが発生しました。もう一度お試しください。',
+    completeTitle:'チェックインが完了しました', completeBody:'ご協力ありがとうございました。' },
+  en: { guidanceTitle:'Information', confirmed:'I understand', playing:'Playing the voice guidance…', played:'The voice guidance has finished.',
+    notesTitle:'Please note', notesBody:'Before check-in, please separate garbage into the bins inside the room, and keep voices and TV volume low after 9:00 PM. For facilities and emergencies, please check the house rules in your room.', notesConfirm:'I have read the notes',
+    routeTitle:'Choose how to register', routeForm:'Register with Google Form', routeEmail:'Register by email', toVerify:'Proceed to identity verification', preparing:'Preparing…',
+    emailTitle:'Register by email', emailBody:'Create an email with the button below, fill in the required items, attach the required images, and send it. Then follow the link in the auto-reply email for identity verification.', emailTo:'To', emailSubject:'Subject', emailReceipt:'Registration ID', emailOpen:'Create email',
+    verifyTitle:'Identity Verification (Camera)', verifyBody:'Enter the phone number you registered and start the camera. About 10 seconds after the camera starts, a countdown begins and the photo is taken automatically. Please raise your smartphone to eye level.', phoneLabel:'Phone number', captureStart:'Start capture',
+    phoneRequired:'Please enter your phone number.', cameraWait:'Starting the camera…', cameraReady:'Please wait. The photo will be taken shortly.', uploading:'Sending…', captureCancelled:'Capture was cancelled. Please try again.',
+    saveFailed:'We could not confirm the save. Please check that the phone number matches your registration and try again.', commFailed:'A communication error occurred. Please try again.',
+    completeTitle:'Check-in complete', completeBody:'Thank you for your cooperation.' },
+  zh: { guidanceTitle:' 안내', confirmed:'已确认', playing:'正在播放语音 안내…', played:'语音 안내已结束。',
+    notesTitle:'注意事项', notesBody:'办理入住前，请将垃圾分类丢弃在室内垃圾箱内，晚上9点以后请注意控制说话声音和电视音量。设备使用方法及紧急情况应对，请确认房间内的房屋守则。', notesConfirm:'已确认注意事项',
+    routeTitle:'请选择登记方式', routeForm:'通过Google表单登记', routeEmail:'通过邮件登记', toVerify:'进入身份验证', preparing:'准备中…',
+    emailTitle:'通过邮件登记', emailBody:'请通过下方按钮创建邮件，填写必要事项并附上所需图片后发送。发送后，请通过自动回复邮件中的链接进入身份验证。', emailTo:'收件人', emailSubject:'主题', emailReceipt:'受理ID', emailOpen:'创建邮件',
+    verifyTitle:'身份验证（拍照）', verifyBody:'请输入登记的电话号码并开始拍照。相机启动约10秒后开始倒计时并自动拍照。请将手机举至与脸部等高的位置。', phoneLabel:'电话号码', captureStart:'开始拍照',
+    phoneRequired:'请输入电话号码。', cameraWait:'正在启动相机…', cameraReady:'请稍候，即将拍照。', uploading:'发送中…', captureCancelled:'拍照已取消，请重试。',
+    saveFailed:'未能确认保存。请确认电话号码与登记内容一致后重试。', commFailed:'发生通信错误，请重试。',
+    completeTitle:'入住手续已完成', completeBody:'感谢您的配合。' },
+  ko: { guidanceTitle:'안내', confirmed:'확인했습니다', playing:'음성 안내를 재생 중입니다…', played:'음성 안내가 종료되었습니다.',
+    notesTitle:'주의사항', notesBody:'체크인 전에 쓰레기는 객실 내 쓰레기통에 분류하여 버려주시고, 오후 9시 이후에는 말소리와 TV 볼륨에 배려해 주십시오. 비품 사용법과 긴급 상황 대처는 객실 내 하우스 룰을 확인해 주십시오.', notesConfirm:'주의사항을 확인했습니다',
+    routeTitle:'등록 방법을 선택해 주십시오', routeForm:'Google 양식으로 등록', routeEmail:'이메일로 등록', toVerify:'본인 확인으로 진행', preparing:'준비 중입니다…',
+    emailTitle:'이메일로 등록', emailBody:'아래 버튼으로 이메일을 작성하여 필요 사항을 입력하고 필요한 이미지를 첨부하여 보내주십시오. 발송 후 자동 회신 메일의 링크에서 본인 확인으로 진행해 주십시오.', emailTo:'받는 사람', emailSubject:'제목', emailReceipt:'접수 ID', emailOpen:'이메일 작성하기',
+    verifyTitle:'본인 확인（카메라 촬영）', verifyBody:'등록한 전화번호를 입력하고 촬영을 시작해 주십시오. 카메라가 켜지고 약 10초 후 카운트다운이 시작되어 자동으로 촬영됩니다. 스마트폰을 얼굴 높이까지 올려주십시오.', phoneLabel:'전화번호', captureStart:'촬영 시작하기',
+    phoneRequired:'전화번호를 입력해 주십시오.', cameraWait:'카메라를 켜는 중입니다…', cameraReady:'잠시 기다려 주십시오. 곧 촬영합니다.', uploading:'전송 중입니다…', captureCancelled:'촬영이 취소되었습니다. 다시 시도해 주십시오.',
+    saveFailed:'저장을 확인하지 못했습니다. 전화번호가 등록 내용과 일치하는지 확인 후 다시 시도해 주십시오.', commFailed:'통신 오류가 발생했습니다. 다시 시도해 주십시오.',
+    completeTitle:'체크인이 완료되었습니다', completeBody:'협조해 주셔서 감사합니다.' }
+};
+// Fix accidental Korean fragments in zh strings
+I18N.zh.guidanceTitle = '说明';
+I18N.zh.playing = '正在播放语音说明…';
+I18N.zh.played = '语音说明已结束。';
+
+let lang = 'ja';
+const params = new URLSearchParams(location.search);
+let source = params.get('source') === 'email' ? 'email' : 'google_form';
+let emailToken = params.get('token') || '';
+let busy = false;
+let cameraStream = null;
+
+const $ = id => document.getElementById(id);
+function t(key) { return (I18N[lang] && I18N[lang][key]) || I18N.ja[key] || key; }
+function applyI18n() {
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+}
+function showStep(id) {
+  document.querySelectorAll('.step').forEach(el => el.classList.toggle('active', el.id === id));
+  window.scrollTo(0, 0);
+}
+async function api(payload) {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  return res.json();
+}
+
+// --- Language + guidance ---
+document.querySelectorAll('.lang-btn').forEach(btn => {
+  btn.addEventListener('click', () => { lang = btn.dataset.lang; startGuidance(); });
+});
+
+async function startGuidance() {
+  applyI18n();
+  $('guidance-text').textContent = GUIDANCE_TEXT[lang];
+  showStep('step-guidance');
+  const confirmBtn = $('btn-guidance-confirm');
+  confirmBtn.disabled = true;
+  $('guidance-status').textContent = t('playing');
+  try {
+    let src = '';
+    if (lang === 'ja') {
+      const r = await api({ action: 'guidance_audio_ja' });
+      src = r && r.audio ? r.audio : '';
+    } else {
+      src = window.CS1_AUDIO && window.CS1_AUDIO['guidance_' + lang] ? window.CS1_AUDIO['guidance_' + lang] : '';
+    }
+    if (!src) throw new Error('no audio');
+    const audio = new Audio(src);
+    audio.playbackRate = 1.15;
+    await new Promise((resolve, reject) => {
+      audio.onended = resolve;
+      audio.onerror = reject;
+      audio.play().catch(reject);
+    });
+  } catch (e) {
+    // Audio unavailable: let the guest proceed after reading.
+  }
+  $('guidance-status').textContent = t('played');
+  confirmBtn.disabled = false;
+}
+$('btn-guidance-confirm').addEventListener('click', () => showStep('step-route'));
+
+// --- Notes + route ---
+$('btn-notes-confirm').addEventListener('click', () => {
+  $('btn-notes-confirm').style.display = 'none';
+  $('route-box').style.display = 'block';
+});
+
+$('btn-route-form').addEventListener('click', async () => {
+  if (busy) return; busy = true;
+  $('route-status').textContent = t('preparing');
+  try {
+    const r = await api({ action: 'begin_form' });
+    if (r && r.ticket) sessionStorage.setItem('cs1FormTicket', r.ticket);
+  } catch (e) { /* ticket can be re-issued at verification */ }
+  busy = false;
+  $('route-status').textContent = '';
+  window.open(FORM_URL, '_blank');
+  $('btn-route-verify').style.display = 'block';
+});
+
+$('btn-route-verify').addEventListener('click', () => {
+  source = 'google_form';
+  showStep('step-verify');
+});
+
+$('btn-route-email').addEventListener('click', async () => {
+  if (busy) return; busy = true;
+  $('route-status').textContent = t('preparing');
+  try {
+    const r = await api({ action: 'begin_email' });
+    if (!r || !r.address) throw new Error('begin_email failed');
+    $('email-address').textContent = r.address;
+    $('email-subject').textContent = r.subject || '';
+    const m = (r.subject || '').match(/CS1-[0-9A-Fa-f]+/);
+    $('email-receipt').textContent = m ? m[0] : '';
+    $('email-mailto').href = 'mailto:' + encodeURIComponent(r.address)
+      + '?subject=' + encodeURIComponent(r.subject || '')
+      + '&body=' + encodeURIComponent(r.body || '');
+    showStep('step-email');
+  } catch (e) {
+    $('route-status').textContent = t('commFailed');
+  }
+  busy = false;
+});
+
+// --- Verification / camera ---
+function currentTicket() {
+  return source === 'email' ? emailToken : (sessionStorage.getItem('cs1FormTicket') || '');
+}
+async function ensureTicket() {
+  let ticket = currentTicket();
+  if (!ticket && source === 'google_form') {
+    const r = await api({ action: 'begin_form' });
+    if (r && r.ticket) { sessionStorage.setItem('cs1FormTicket', r.ticket); ticket = r.ticket; }
+  }
+  return ticket;
+}
+function showVerifyError(msg) {
+  const el = $('verify-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+function hideVerifyError() { $('verify-error').style.display = 'none'; }
+function stopStream() {
+  if (cameraStream) { cameraStream.getTracks().forEach(tr => tr.stop()); cameraStream = null; }
+  $('video-box').style.display = 'none';
+  $('countdown').textContent = '';
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+$('btn-capture').addEventListener('click', async () => {
+  if (busy) return;
+  const phone = $('phone-input').value.trim();
+  hideVerifyError();
+  if (!phone) { showVerifyError(t('phoneRequired')); return; }
+  busy = true;
+  $('btn-capture').disabled = true;
+  $('verify-status').textContent = t('cameraWait');
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+      audio: false
+    });
+  } catch (e) {
+    // Fallback: native camera
+    $('verify-status').textContent = '';
+    busy = false;
+    $('btn-capture').disabled = false;
+    $('fallback-input').click();
+    return;
+  }
+  const video = $('camera-video');
+  video.srcObject = cameraStream;
+  $('video-box').style.display = 'block';
+  $('verify-status').textContent = t('cameraReady');
+  await sleep(10000);
+  for (const n of [3, 2, 1]) { $('countdown').textContent = n; await sleep(1000); }
+  $('countdown').textContent = '';
+  const canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth || 640;
+  canvas.height = video.videoHeight || 480;
+  const ctx = canvas.getContext('2d');
+  ctx.translate(canvas.width, 0);
+  ctx.scale(-1, 1);
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  stopStream();
+  const base64 = canvas.toDataURL('image/jpeg', 0.8).split(',')[1] || '';
+  await uploadPhoto(phone, base64);
+});
+
+$('fallback-input').addEventListener('change', async ev => {
+  const file = ev.target.files && ev.target.files[0];
+  ev.target.value = '';
+  if (!file) { showVerifyError(t('captureCancelled')); return; }
+  const phone = $('phone-input').value.trim();
+  if (!phone) { showVerifyError(t('phoneRequired')); return; }
+  busy = true;
+  $('btn-capture').disabled = true;
+  try {
+    const base64 = await fileToJpegBase64(file);
+    await uploadPhoto(phone, base64);
+  } catch (e) {
+    busy = false;
+    $('btn-capture').disabled = false;
+    showVerifyError(t('commFailed'));
+  }
+});
+
+function fileToJpegBase64(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const maxSide = 1280;
+      const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.naturalWidth * scale);
+      canvas.height = Math.round(img.naturalHeight * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      let quality = 0.8;
+      let dataUrl = canvas.toDataURL('image/jpeg', quality);
+      while (dataUrl.length > 3900000 && quality > 0.3) {
+        quality -= 0.15;
+        dataUrl = canvas.toDataURL('image/jpeg', quality);
+      }
+      resolve(dataUrl.split(',')[1] || '');
+    };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
+async function uploadPhoto(phone, base64) {
+  $('verify-status').textContent = t('uploading');
+  try {
+    const ticket = await ensureTicket();
+    const r = await api({
+      action: 'save_photo',
+      payload: { facility: FACILITY, source: source, ticket: ticket, phone: phone, photo: base64 }
+    });
+    if (r && r.status === 'success' && r.matched === true) {
+      sessionStorage.removeItem('cs1FormTicket');
+      showStep('step-complete');
+      return;
+    }
+    showVerifyError(t('saveFailed'));
+  } catch (e) {
+    showVerifyError(t('commFailed'));
+  }
+  $('verify-status').textContent = '';
+  busy = false;
+  $('btn-capture').disabled = false;
+}
+
+// --- Entry ---
+applyI18n();
+if (params.get('step') === 'verification') {
+  showStep('step-verify');
+} else {
+  showStep('step-lang');
+}
+</script>
+</body>
+</html>
