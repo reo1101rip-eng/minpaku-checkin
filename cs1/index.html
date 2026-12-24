@@ -212,13 +212,10 @@
     </div>
   </section>
 
-  <!-- 3. Notes + route -->
+  <!-- 4. Route -->
   <section class="card step" id="step-route">
-    <h2 data-i18n="notesTitle"></h2>
-    <p class="note" data-i18n="notesBody"></p>
-    <button id="btn-notes-confirm" data-i18n="notesConfirm"></button>
-    <div id="route-box" style="display:none">
-      <h2 style="margin-top:28px" data-i18n="routeTitle"></h2>
+    <div id="route-box">
+      <h2 data-i18n="routeTitle"></h2>
       <button id="btn-route-form" data-i18n="routeForm"></button>
       <button id="btn-route-email" class="btn-secondary" data-i18n="routeEmail"></button>
       <button id="btn-route-verify" class="btn-secondary" style="display:none" data-i18n="toVerify"></button>
@@ -276,7 +273,6 @@ const FACILITY = 'CS1';
 
 const I18N = {
   ja: { guidanceTitle:'ご案内', confirmed:'確認しました', playing:'音声案内を再生中です…', played:'音声案内が終了しました',
-    notesTitle:'注意事項', notesBody:'チェックイン手続きに進む前に、ごみは室内のごみ箱へ分別して捨て、午後9時以降は話し声やテレビの音量にご配慮ください。設備の使い方や緊急時の対応は、お部屋のハウスルールをご確認ください。', notesConfirm:'注意事項を確認しました',
     routeTitle:'登録方法を選択してください', routeForm:'Googleフォームで登録', routeEmail:'メールで登録', toVerify:'本人確認へ進む', preparing:'準備中です…',
     emailTitle:'メールで登録', emailBody:'下のボタンからメールを作成し、必要事項を入力して、必要な画像を添付して送信してください。送信後、自動返信メールのリンクから本人確認へ進んでください。', emailTo:'宛先', emailSubject:'件名', emailReceipt:'受付ID', emailOpen:'メールを作成する',
     verifyTitle:'本人確認（カメラ撮影）', verifyBody:'登録した電話番号を入力し、撮影を開始してください。カメラが起動して約10秒後にカウントダウンが始まり、自動で撮影されます。スマートフォンを顔の高さに上げてください。', phoneLabel:'電話番号', captureStart:'撮影を開始する',
@@ -284,7 +280,6 @@ const I18N = {
     saveFailed:'保存を確認できませんでした。電話番号が登録内容と一致しているかご確認のうえ、もう一度お試しください。', commFailed:'通信エラーが発生しました。もう一度お試しください。',
     completeTitle:'チェックインが完了しました', completeBody:'ご協力ありがとうございました。' },
   en: { guidanceTitle:'Information', confirmed:'I understand', playing:'Playing the voice guidance…', played:'The voice guidance has finished.',
-    notesTitle:'Please note', notesBody:'Before check-in, please separate garbage into the bins inside the room, and keep voices and TV volume low after 9:00 PM. For facilities and emergencies, please check the house rules in your room.', notesConfirm:'I have read the notes',
     routeTitle:'Choose how to register', routeForm:'Register with Google Form', routeEmail:'Register by email', toVerify:'Proceed to identity verification', preparing:'Preparing…',
     emailTitle:'Register by email', emailBody:'Create an email with the button below, fill in the required items, attach the required images, and send it. Then follow the link in the auto-reply email for identity verification.', emailTo:'To', emailSubject:'Subject', emailReceipt:'Registration ID', emailOpen:'Create email',
     verifyTitle:'Identity Verification (Camera)', verifyBody:'Enter the phone number you registered and start the camera. About 10 seconds after the camera starts, a countdown begins and the photo is taken automatically. Please raise your smartphone to eye level.', phoneLabel:'Phone number', captureStart:'Start capture',
@@ -292,7 +287,6 @@ const I18N = {
     saveFailed:'We could not confirm the save. Please check that the phone number matches your registration and try again.', commFailed:'A communication error occurred. Please try again.',
     completeTitle:'Check-in complete', completeBody:'Thank you for your cooperation.' },
   zh: { guidanceTitle:' 안내', confirmed:'已确认', playing:'正在播放语音 안내…', played:'语音 안내已结束。',
-    notesTitle:'注意事项', notesBody:'办理入住前，请将垃圾分类丢弃在室内垃圾箱内，晚上9点以后请注意控制说话声音和电视音量。设备使用方法及紧急情况应对，请确认房间内的房屋守则。', notesConfirm:'已确认注意事项',
     routeTitle:'请选择登记方式', routeForm:'通过Google表单登记', routeEmail:'通过邮件登记', toVerify:'进入身份验证', preparing:'准备中…',
     emailTitle:'通过邮件登记', emailBody:'请通过下方按钮创建邮件，填写必要事项并附上所需图片后发送。发送后，请通过自动回复邮件中的链接进入身份验证。', emailTo:'收件人', emailSubject:'主题', emailReceipt:'受理ID', emailOpen:'创建邮件',
     verifyTitle:'身份验证（拍照）', verifyBody:'请输入登记的电话号码并开始拍照。相机启动约10秒后开始倒计时并自动拍照。请将手机举至与脸部等高的位置。', phoneLabel:'电话号码', captureStart:'开始拍照',
@@ -300,7 +294,6 @@ const I18N = {
     saveFailed:'未能确认保存。请确认电话号码与登记内容一致后重试。', commFailed:'发生通信错误，请重试。',
     completeTitle:'入住手续已完成', completeBody:'感谢您的配合。' },
   ko: { guidanceTitle:'안내', confirmed:'확인했습니다', playing:'음성 안내를 재생 중입니다…', played:'음성 안내가 종료되었습니다.',
-    notesTitle:'주의사항', notesBody:'체크인 전에 쓰레기는 객실 내 쓰레기통에 분류하여 버려주시고, 오후 9시 이후에는 말소리와 TV 볼륨에 배려해 주십시오. 비품 사용법과 긴급 상황 대처는 객실 내 하우스 룰을 확인해 주십시오.', notesConfirm:'주의사항을 확인했습니다',
     routeTitle:'등록 방법을 선택해 주십시오', routeForm:'Google 양식으로 등록', routeEmail:'이메일로 등록', toVerify:'본인 확인으로 진행', preparing:'준비 중입니다…',
     emailTitle:'이메일로 등록', emailBody:'아래 버튼으로 이메일을 작성하여 필요 사항을 입력하고 필요한 이미지를 첨부하여 보내주십시오. 발송 후 자동 회신 메일의 링크에서 본인 확인으로 진행해 주십시오.', emailTo:'받는 사람', emailSubject:'제목', emailReceipt:'접수 ID', emailOpen:'이메일 작성하기',
     verifyTitle:'본인 확인（카메라 촬영）', verifyBody:'등록한 전화번호를 입력하고 촬영을 시작해 주십시오. 카메라가 켜지고 약 10초 후 카운트다운이 시작되어 자동으로 촬영됩니다. 스마트폰을 얼굴 높이까지 올려주십시오.', phoneLabel:'전화번호', captureStart:'촬영 시작하기',
@@ -503,12 +496,7 @@ $('btn-call-hangup').addEventListener('click', () => {
 
 $('btn-call-confirm').addEventListener('click', () => showStep('step-route'));
 
-// --- Notes + route ---
-$('btn-notes-confirm').addEventListener('click', () => {
-  $('btn-notes-confirm').style.display = 'none';
-  $('route-box').style.display = 'block';
-});
-
+// --- Route ---
 $('btn-route-form').addEventListener('click', async () => {
   if (busy) return; busy = true;
   $('route-status').textContent = t('preparing');
