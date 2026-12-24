@@ -832,12 +832,6 @@ body {
 </head>
 <body>
 
-  <!-- LINE Browser Warning Banner -->
-  <div id="line-browser-warning" style="display:none; background: #ffebeb; color: #d93025; padding: 16px 20px; font-size: 0.95rem; font-weight: 600; text-align: center; border-bottom: 1px solid #ffd1d1; line-height: 1.5; z-index: 9999; position: relative;">
-    ⚠️ LINEのアプリ内ブラウザでは自動音声や本人確認カメラが正常に動作しません。<br>
-    画面右上のメニュー（「...」や共有ボタン）から<strong>「デフォルトのブラウザで開く」</strong>または<strong>「Safariで開く」</strong>を選択してください。
-  </div>
-
   <div class="kiosk-container">
     
     <!-- Header -->
@@ -1262,6 +1256,60 @@ Now, please end the call and proceed to the next check-in step.`,
 그럼 통화를 종료하시고 다음 체크인 절차를 진행해 주시기 바랍니다.`
   }
 };
+/**
+ * 施設コード → GoogleフォームURL 対応表（全38施設）
+ * 使い方: ページURLに ?f=KS のように施設コードを付けると、その施設のフォームが開く。
+ * 指定がない/不明な場合は LN（現在の運用）をデフォルトにする。
+ */
+const FACILITY_FORM_URLS = {
+  "BS": "https://docs.google.com/forms/d/e/1FAIpQLSe9Tj9rcbynGevQxRGeDpg3quk7jLkORevUO_u5BKP751yOQA/viewform?embedded=true",
+  "CN": "https://docs.google.com/forms/d/e/1FAIpQLSdCQWpDlswf1KYW1SAnz3IlVSROwZpf7-asSQekFkQHdk0jYA/viewform?embedded=true",
+  "CS1": "https://docs.google.com/forms/d/e/1FAIpQLSefzKHA-ow2kTUnEmXkAGQf-TqDTE_KZsyKTdnQZCB9rxX3Sg/viewform?embedded=true",
+  "CS10": "https://docs.google.com/forms/d/e/1FAIpQLSfSWRQj8ypo_EZmRYGBNAARZ4qGqn1ziDkYREag0J_Rv2YltA/viewform?embedded=true",
+  "CS11": "https://docs.google.com/forms/d/e/1FAIpQLScL24Zo2ft7iwLrgsBSkzRocnzKir37FebD-gj4sVdxv7XueQ/viewform?embedded=true",
+  "CS12": "https://docs.google.com/forms/d/e/1FAIpQLSfftXEFLqlIPJHVMsqxmi_e2NebqAIFgS3ARRdlHGxDxwT4SQ/viewform?embedded=true",
+  "CS17": "https://docs.google.com/forms/d/e/1FAIpQLSdWYJB3HbjcYlWBHFL7HT7c7vwe4UT4otPR0qMURwrFn5XFPA/viewform?embedded=true",
+  "CS18": "https://docs.google.com/forms/d/e/1FAIpQLSc50b9uMyCPC4S6Wgluu3ouAqVQCydPm5Aj0SNcLg3oBQKRRg/viewform?embedded=true",
+  "CS19": "https://docs.google.com/forms/d/e/1FAIpQLSfvnt1bXQbyqlbotntkcH7f3LqA73dHzrqdoTRBZV5Q7W14tg/viewform?embedded=true",
+  "CS2": "https://docs.google.com/forms/d/e/1FAIpQLScn6v3ABH-byqPYwaZ5kl0nJv2u19kBo4w04ql14yscAOYgog/viewform?embedded=true",
+  "CS21": "https://docs.google.com/forms/d/e/1FAIpQLSc_eVVvWiHC26Ykvw3jxfSeNCw9BlYw-4r-d4Cm23Y38gxqjQ/viewform?embedded=true",
+  "CS22": "https://docs.google.com/forms/d/e/1FAIpQLSfUYzfiSgAQiX2LYcrPX6b-YDaE21-oKvqMS95TH3V92fIOAQ/viewform?embedded=true",
+  "CS23": "https://docs.google.com/forms/d/e/1FAIpQLScs9vJv_dGnauAGQOQ7Sd4aQcDuniXbqqV_83wubfB46fkvaw/viewform?embedded=true",
+  "CS25": "https://docs.google.com/forms/d/e/1FAIpQLSfKqEiqThbvsjT0TjVmBlmXib3cEzaDzMB5jKPEvLDchpQtbQ/viewform?embedded=true",
+  "CS3": "https://docs.google.com/forms/d/e/1FAIpQLSdZrsMZGA8PyAhSjMTkwJpkDMnoV-DCv4BhBgjTc9InPVR3dA/viewform?embedded=true",
+  "CS4": "https://docs.google.com/forms/d/e/1FAIpQLSfEBtgzDUAMS6mTFEdXcSmiv0vRfCgjE8J9kVqHIqOJ3-SpWA/viewform?embedded=true",
+  "CS5": "https://docs.google.com/forms/d/e/1FAIpQLSfcH0XwASzaMhl6hFgU72Q30254qMtldV5a0QY3oJFmT0t2aw/viewform?embedded=true",
+  "CS6": "https://docs.google.com/forms/d/e/1FAIpQLSdzIB-nGswOzSkH0muQovLZ36CacSbjuILN8qrcZvWLtDiryQ/viewform?embedded=true",
+  "CS7": "https://docs.google.com/forms/d/e/1FAIpQLSeCOwlenC1wmqginXqI2_ZOFv866XbFQciMBsvce6W8jUbHJQ/viewform?embedded=true",
+  "CS8": "https://docs.google.com/forms/d/e/1FAIpQLScwzBS_CgXKsMnHeduhYLKwBNCAY8Y1gOUSjur636uls2dG0w/viewform?embedded=true",
+  "CS9": "https://docs.google.com/forms/d/e/1FAIpQLSeOGT21YcYKCs8aS0cDajBZju3ECUdgWo47eTd-Pu85xulAlA/viewform?embedded=true",
+  "KB": "https://docs.google.com/forms/d/e/1FAIpQLSfDD6Mq0rapTHyzQgLV_yz9TobXqket8CofvwcERlD0FX6h5A/viewform?embedded=true",
+  "KIC": "https://docs.google.com/forms/d/e/1FAIpQLSdQGYcuSRjszErjh86yWul5uE9PbX5LfCNeD5O7RtnpvjanxA/viewform?embedded=true",
+  "KS": "https://docs.google.com/forms/d/e/1FAIpQLSfkol5VURTq49Uu87m4THFHPEMPlaurTA--JiKTYDkMjwFcRg/viewform?embedded=true",
+  "KS5": "https://docs.google.com/forms/d/e/1FAIpQLSeXBfJZQ8A396IGv4MC5A2S2aGAv5KHPb0KxJXZrAukcHedaA/viewform?embedded=true",
+  "KS6": "https://docs.google.com/forms/d/e/1FAIpQLSdf0EPdyl6-ZPRrOunLcR0AAXB9rbanCHPbQXWJvobxQGL6zA/viewform?embedded=true",
+  "KS7": "https://docs.google.com/forms/d/e/1FAIpQLSeAgek7fPvBQVgo7sHQHEq-UoZBVF1xt8kmzMymkUvizoJ2Jg/viewform?embedded=true",
+  "KS8": "https://docs.google.com/forms/d/e/1FAIpQLSe5KS7crQw7Y8_KNzsQ5HvHm6X7IcGswNvscnRUKJwPqOvzvQ/viewform?embedded=true",
+  "LA": "https://docs.google.com/forms/d/e/1FAIpQLSdrleojFuHD7MyrSdjtGXCq6bl6AFzs0nXfmtFe7AVJ6g-6qQ/viewform?embedded=true",
+  "LH": "https://docs.google.com/forms/d/e/1FAIpQLSdCnxwWvL53IQSq7nRFhBFn2ovOs1HanTPQGrAfEj9-n_CZlg/viewform?embedded=true",
+  "LH2": "https://docs.google.com/forms/d/e/1FAIpQLSeGiWuBCDnxlxitsy9nVemTyaILSXIgKkwz2Xg3Gs0YabqNVg/viewform?embedded=true",
+  "LN": "https://docs.google.com/forms/d/e/1FAIpQLSfEcYXe5JqZOk45FugdJ9L4VgjpPz05IhBUJl5LIfIe__LNhw/viewform?embedded=true",
+  "LN2": "https://docs.google.com/forms/d/e/1FAIpQLSf0tTyowbJb9Zmum0nZcRsQOpj1bPXFcE8nDaWr6Pl1X0st7w/viewform?embedded=true",
+  "LU": "https://docs.google.com/forms/d/e/1FAIpQLSekiOPCuy7nlDebV19Vpxt-ipRBqxIrD1xCTFandGpwUscslA/viewform?embedded=true",
+  "NU01": "https://docs.google.com/forms/d/e/1FAIpQLSedXAT1fREOseLMQSjFANOfYrxFjNOsKWXkoUKwT-zfQw42hg/viewform?embedded=true",
+  "NU02": "https://docs.google.com/forms/d/e/1FAIpQLSePbw99SYbCOey2IMJ9FIFQ3XIjN_SrzgdXRitXpfM44uMPxQ/viewform?embedded=true",
+  "NU04": "https://docs.google.com/forms/d/e/1FAIpQLSdYtKhoPkLqp12aQBkVJ9Sq61SHgE2v03kcJsgIYaRgVFbTaw/viewform?embedded=true",
+  "NU05": "https://docs.google.com/forms/d/e/1FAIpQLSfavCxvHk5G5VuKCOpVRy12a1BrTAdGN66xEiadZqbyPKCPag/viewform?embedded=true",
+};
+
+function getFacilityFormUrl(defaultUrl) {
+  const code = (new URLSearchParams(window.location.search).get("f") || "").toUpperCase();
+  return FACILITY_FORM_URLS[code] || defaultUrl;
+}
+// 適用箇所: appConfig.google_form_url = getFacilityFormUrl(appConfig.google_form_url);
+
+// 施設パラメータ (?f=KS) があれば、その施設のフォームURLに差し替える
+appConfig.google_form_url = getFacilityFormUrl(appConfig.google_form_url);
 let selectedLang = 'ja';
 let callTimer = null;
 let callDuration = 0;
@@ -1275,7 +1323,6 @@ let capturedPhotoBlob = null;
 let capturedVideoBlob = null;
 let capturedBase64Photo = "";
 let inputPhoneNumber = "";
-let verificationSource = 'google_form';
 let activeSpeechUtterance = null;
 let speechStartedAt = 0;
 const JAPANESE_GUIDANCE_SPEECH = "当施設をご利用いただき、ありがとうございます。チェックイン前に、重要なルールをご説明します。ごみは、びん・缶・ペットボトルと、それ以外に分け、必ずお部屋の中のごみ箱へ捨ててください。廊下や玄関前など、お部屋の外には置かないでください。また、午後9時以降は、ご滞在中の皆様や近隣住民のかたが快適に過ごせるよう、話し声やテレビの音量等にご配慮ください。お部屋の中の設備の使い方や緊急時の対応は、お部屋のハウスルールをご確認ください。それでは、お電話を終了し、次の手続きへお進みください。";
@@ -1315,15 +1362,6 @@ const cameraPlaceholder = document.getElementById('camera-placeholder');
 
 // Init
 window.addEventListener('DOMContentLoaded', async () => {
-  // LINE Browser Detection
-  const isLine = /Line/i.test(navigator.userAgent);
-  if (isLine) {
-    const warningBanner = document.getElementById('line-browser-warning');
-    if (warningBanner) {
-      warningBanner.style.display = 'block';
-    }
-  }
-
   await fetchConfig();
   setupLanguageSelection();
   
@@ -1474,7 +1512,6 @@ window.addEventListener('DOMContentLoaded', async () => {
       localStorage.removeItem('minpaku_step');
       localStorage.removeItem('minpaku_session_id');
       localStorage.removeItem('minpaku_lang');
-      localStorage.removeItem('minpaku_verification_source');
       sessionId = '';
       window.location.href = window.location.origin + window.location.pathname + '?v=' + Date.now();
       return;
@@ -1483,16 +1520,13 @@ window.addEventListener('DOMContentLoaded', async () => {
     const stepParam = urlParams.get('step') || gasParams.step;
     const sessionParam = urlParams.get('session_id') || gasParams.session_id;
     const langParam = urlParams.get('lang') || gasParams.lang;
-    const sourceParam = urlParams.get('source') || gasParams.source;
 
     if (stepParam === 'verification') {
       sessionId = sessionParam || generateSessionId();
       if (langParam) selectedLang = langParam;
-      verificationSource = sourceParam === 'email' ? 'email' : 'google_form';
       localStorage.setItem('minpaku_step', 'verification');
       localStorage.setItem('minpaku_session_id', sessionId);
       localStorage.setItem('minpaku_lang', selectedLang);
-      localStorage.setItem('minpaku_verification_source', verificationSource);
       proceedToVerification();
       return;
     }
@@ -1501,7 +1535,6 @@ window.addEventListener('DOMContentLoaded', async () => {
     // a previous verification screen from iPhone/Android local storage.
     localStorage.removeItem('minpaku_step');
     localStorage.removeItem('minpaku_session_id');
-    localStorage.removeItem('minpaku_verification_source');
     sessionId = '';
   }
 
@@ -2011,8 +2044,6 @@ function proceedToForm() {
   localStorage.setItem('minpaku_step', 'form');
   localStorage.setItem('minpaku_session_id', sessionId);
   localStorage.setItem('minpaku_lang', selectedLang);
-  verificationSource = 'google_form';
-  localStorage.setItem('minpaku_verification_source', verificationSource);
   
   showStep('form');
   logToServer("Google Form Screen Shown", "Iframe loading started with sessionId: " + sessionId);
@@ -2048,8 +2079,6 @@ function proceedToVerification() {
   localStorage.setItem('minpaku_step', 'verification');
   localStorage.setItem('minpaku_session_id', sessionId);
   localStorage.setItem('minpaku_lang', selectedLang);
-  verificationSource = localStorage.getItem('minpaku_verification_source') || 'google_form';
-  localStorage.setItem('minpaku_verification_source', verificationSource);
 
   logToServer("Google Form Form Completed", "User finished form submission");
   showStep('meet');
@@ -2233,11 +2262,6 @@ async function uploadVerificationFiles() {
   
   const uploadOverlay = document.getElementById('camera-upload-overlay');
   if (uploadOverlay) uploadOverlay.style.display = 'flex';
-  // 成否にかかわらず、送信中オーバーレイを必ず閉じる。
-  // 電話番号不一致などで保存できない場合も、画面が残り続けないようにする。
-  const hideUploadOverlay = () => {
-    if (uploadOverlay) uploadOverlay.style.display = 'none';
-  };
 
   let isCompleteShown = false;
   const safeShowComplete = () => {
@@ -2250,7 +2274,6 @@ async function uploadVerificationFiles() {
   // 5-second hard safety fallback timer so guests are never stuck
   const fallbackTimer = setTimeout(() => {
     logToServer("Photo Upload Timeout Fallback Triggered");
-    hideUploadOverlay();
     safeShowComplete();
   }, 5000);
 
@@ -2268,8 +2291,7 @@ async function uploadVerificationFiles() {
       action: "upload_verification",
       phone_number: inputPhoneNumber,
       photo: capturedBase64Photo,
-      video: "",
-      source: verificationSource
+      video: ""
     };
 
     if (isGasEnv()) {
@@ -2278,18 +2300,17 @@ async function uploadVerificationFiles() {
           clearTimeout(fallbackTimer);
           logToServer("Photo Upload Complete (GAS)");
           if (res && res.status === 'error') {
-            console.warn("GAS photo upload returned an error:", res.message);
+            alert("【GASエラー】" + res.message);
           }
-          hideUploadOverlay();
           safeShowComplete();
         })
         .withFailureHandler((err) => {
           clearTimeout(fallbackTimer);
+          alert("【GAS実行エラー】" + err.toString());
           console.error("GAS photo upload failed:", err);
-          hideUploadOverlay();
           safeShowComplete();
         })
-        .uploadVerificationMedia(capturedBase64Photo, "", inputPhoneNumber, verificationSource);
+        .uploadVerificationMedia(capturedBase64Photo, "", inputPhoneNumber);
     } else {
       const gasRes = await fetch(GAS_API_URL, {
         method: "POST",
@@ -2302,22 +2323,17 @@ async function uploadVerificationFiles() {
       clearTimeout(fallbackTimer);
       logToServer("Photo Upload Response Received", JSON.stringify(data));
       if (data && data.status === 'error') {
-        console.warn("Photo upload returned an error:", data.message);
-        hideUploadOverlay();
-        safeShowComplete();
-        return;
+        alert("【保存エラー】写真の保存に失敗しました。フロントデスクにお声がけください。\n詳細: " + data.message);
+        if (uploadOverlay) uploadOverlay.style.display = 'none';
+        return; // 完了画面には進まない
       }
       safeShowComplete();
     }
   } catch (err) {
     clearTimeout(fallbackTimer);
     console.error("Photo upload failed:", err);
-    hideUploadOverlay();
-    // 通信に失敗しても画面を止めず、チェックイン完了画面へ進める。
-    safeShowComplete();
-  } finally {
-    // fetch例外・電話番号不一致・GASエラーを含め、必ず表示を消す。
-    hideUploadOverlay();
+    alert("【通信エラー】写真の送信に失敗しました。もう一度お試しいただくか、フロントデスクにお声がけください。");
+    if (uploadOverlay) uploadOverlay.style.display = 'none';
   }
 }
 
