@@ -216,8 +216,15 @@
   <section class="card step" id="step-route">
     <div id="route-box">
       <h2 data-i18n="routeTitle"></h2>
-      <button id="btn-route-form" data-i18n="routeForm"></button>
-      <button id="btn-route-email" class="btn-secondary" data-i18n="routeEmail"></button>
+      <div style="text-align: center; font-size: 0.95rem; color: var(--text-secondary); margin: 28px auto 32px; padding: 0 12px; width: 100%; box-sizing: border-box;">
+        <p style="margin: 0 auto; line-height: 1.9; max-width: 520px;">Googleアカウントをお持ちの方は<br>「Googleフォームを開く」、</p>
+        <p style="margin: 26px auto 0; line-height: 1.9; max-width: 520px;">Googleフォームで登録できない方、<br>Googleアカウントをお持ちでない方は<br>「メールで登録」を選択してください。</p>
+        <p style="font-size: 0.9em; margin: 26px auto 0; line-height: 1.9; max-width: 520px;">If you have a Google Account,<br>select “Open Google Form”.</p>
+        <p style="font-size: 0.9em; margin: 20px auto 30px; line-height: 1.9; max-width: 520px;">If you cannot register with Google Forms<br>or do not have a Google Account,<br>select “Register by Email”.</p>
+        <button id="btn-route-form">Googleフォームを開く / Open Google Form</button>
+        <button id="btn-route-email" style="background: #208b50;">メールで登録 / Register by Email ✉️</button>
+        <p style="margin: 30px auto 0; max-width: 440px; line-height: 1.9; font-size: 0.9em; color: #c62828; font-weight: 700;">「メールで登録」を選択された方は、メール送信後、<br>自動返信メールに記載されたURLにアクセスし、<br>本人確認を完了してください。<br><br>If you selected “Register by Email”,<br>send the email, open the URL in the automatic reply,<br>and complete identity verification.</p>
+      </div>
       <button id="btn-route-verify" class="btn-secondary" style="display:none" data-i18n="toVerify"></button>
       <div class="status" id="route-status"></div>
     </div>
