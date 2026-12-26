@@ -572,7 +572,7 @@ function updateCallTimer() {
 }
 
 const GUIDANCE_RATES = { ja: 0.84, en: 0.93, zh: 1.02, ko: 1.04 };
-function guidanceRate() { return GUIDANCE_RATES[selectedLang] || 1; }
+function guidanceRate() { return GUIDANCE_RATES[lang] || 1; }
 function playGuidanceSrc(src, attempt) {
   const audio = ensureGuidanceAudio();
   if (audio.src !== src) audio.src = src;
