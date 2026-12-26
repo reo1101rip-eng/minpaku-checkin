@@ -571,7 +571,7 @@ function updateCallTimer() {
   $('phone-status').textContent = ct().connected(min, sec);
 }
 
-const GUIDANCE_RATES = { ja: 0.84, en: 0.93, zh: 1.02, ko: 1.04 };
+const GUIDANCE_RATES = { ja: 1.0, en: 1.05, zh: 1.15, ko: 1.17 };
 function guidanceRate() { return GUIDANCE_RATES[lang] || 1; }
 function playGuidanceSrc(src, attempt) {
   const audio = ensureGuidanceAudio();
