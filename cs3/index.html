@@ -489,6 +489,9 @@ function prefetchJaAudio() {
   return jaAudioPromise;
 }
 
+const GUIDANCE_RATES = { ja: 0.84, en: 0.93, zh: 1.02, ko: 1.04 };
+function guidanceRate() { return GUIDANCE_RATES[lang] || 1; }
+
 function ensureGuidanceAudio() {
   if (!guidanceAudio) {
     guidanceAudio = new Audio();
@@ -501,8 +504,8 @@ function ensureGuidanceAudio() {
     };
     guidanceAudio.onloadedmetadata = () => {
       if (!guidanceAudio.duration) return;
-      guidanceAudio.playbackRate = 1.15;
-      $('countdown-label').textContent = ct().remaining(Math.ceil(guidanceAudio.duration / 1.15));
+      guidanceAudio.playbackRate = guidanceRate();
+      $('countdown-label').textContent = ct().remaining(Math.ceil(guidanceAudio.duration / guidanceRate()));
     };
   }
   return guidanceAudio;
@@ -564,7 +567,7 @@ function updateCallTimer() {
   const elapsed = guidanceAudio.currentTime;
   const total = guidanceAudio.duration;
   $('water-fill').style.height = Math.min(100, (elapsed / total) * 100) + '%';
-  const remainingSec = Math.max(0, Math.ceil((total - elapsed) / 1.15));
+  const remainingSec = Math.max(0, Math.ceil((total - elapsed) / guidanceRate()));
   $('countdown-label').textContent = ct().remaining(remainingSec);
   const min = String(Math.floor(elapsed / 60)).padStart(2, '0');
   const sec = String(Math.floor(elapsed % 60)).padStart(2, '0');
@@ -574,14 +577,14 @@ function updateCallTimer() {
 function playGuidanceSrc(src, attempt) {
   const audio = ensureGuidanceAudio();
   if (audio.src !== src) audio.src = src;
-  audio.playbackRate = 1.15;
+  audio.playbackRate = guidanceRate();
   // Called synchronously from the tap handler when the audio is ready,
   // so iOS treats it as user-initiated playback.
   const played = audio.play();
   if (played && played.catch) {
     played.then(() => {
       if (attempt !== guidanceAttempt) return;
-      audio.playbackRate = 1.15;
+      audio.playbackRate = guidanceRate();
       $('btn-call-start').style.display = 'none';
       const status = $('phone-status');
       status.textContent = ct().active;
