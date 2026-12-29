@@ -12,6 +12,9 @@ h=h.replaceAll('cs25FormTicket','nu05FormTicket');
 h=h.replaceAll('Casa Stella 25 by Liaison','Neo Universal 05');
 h=h.replaceAll('Casa Stella 25','Neo Universal 05');
 h=h.replaceAll('CS25','NU05');
+h=h.replace(/<button id="btn-route-verify"[^>]*><\/button>/,'');
+h=h.replace(/\$\('btn-route-verify'\)\.style\.display\s*=\s*'block';/,'');
+h=h.replace(/\$\('btn-route-verify'\)\.addEventListener\('click',\s*\(\)\s*=>\s*\{[^}]*\}\);/,'');
 h=h.replace('<head>','<head><base href="../cs25/">');
 document.open();document.write(h);document.close();
 }catch(e){document.getElementById('loading').textContent='読み込みに失敗しました。通信環境をご確認のうえ、再読み込みしてください。';}
