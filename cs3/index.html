@@ -232,7 +232,6 @@
         <a id="btn-route-email" href="#" target="_blank" rel="noopener" class="btn" style="background: #208b50;">メールで登録 / Register by Email ✉️</a>
         <p style="margin: 8px auto 0; max-width: 440px; line-height: 1.9; font-size: 0.9em; color: #c62828; font-weight: 700;">「メールで登録」を選択された方は、メール送信後、<br>自動返信メールに記載されたURLにアクセスし、<br>本人確認を完了してください。<br><br>If you selected “Register by Email”,<br>send the email, open the URL in the automatic reply,<br>and complete identity verification.</p>
       </div>
-      <button id="btn-route-verify" class="btn-secondary" style="display:none" data-i18n="toVerify"></button>
       <div class="status" id="route-status"></div>
     </div>
   </section>
@@ -654,12 +653,6 @@ $('btn-route-form').addEventListener('click', async () => {
   busy = false;
   $('route-status').textContent = '';
   window.open(FORM_URL, '_blank');
-  $('btn-route-verify').style.display = 'block';
-});
-
-$('btn-route-verify').addEventListener('click', () => {
-  source = 'google_form';
-  proceedToVerification();
 });
 
 // Email registration: same as LN — no separate screen; the route button
