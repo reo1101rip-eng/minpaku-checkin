@@ -660,6 +660,52 @@ $('btn-route-form').addEventListener('click', async () => {
 // opens the mail app directly via mailto. CS25 needs a reception ID from
 // begin_email, so fetch it ahead when the route screen is shown and set
 // the mailto href before the tap (keeps the tap a direct mailto open).
+// Normalize the email body to the other facilities' format (reception ID
+// and facility lines first, Japanese / English labels). A body that is
+// already in that format is returned unchanged, so this stays safe
+// whichever format begin_email returns. FACILITY is rewritten by the
+// NU loaders, so the reception ID prefix follows each facility.
+function normalizeEmailBody(body, subject) {
+  let text = String(body || '').split('\r\n').join('\n');
+  if (!text) return text;
+  const labels = [
+    ['Full Name / 氏名:', '名前 / Name:'],
+    ['氏名 / Full Name:', '名前 / Name:'],
+    ['Name / 名前:', '名前 / Name:'],
+    ['Nationality / 国籍:', '国籍 / Nationality:'],
+    ['Gender / 性別:', '性別 / Gender:'],
+    ['Date of Birth / 生年月日:', '生年月日 / Date of Birth:'],
+    ['Home Address / 住所:', '住所 / Home Address:'],
+    ['Address / 住所:', '住所 / Home Address:'],
+    ['Occupation / 職業:', '職業 / Occupation:'],
+    ['Passport Number / パスポート番号:', 'パスポート番号 / Passport No.:'],
+    ['Passport No. / パスポート番号:', 'パスポート番号 / Passport No.:'],
+    ['Passport No / パスポート番号:', 'パスポート番号 / Passport No.:'],
+    ['Phone Number / 電話番号:', '電話番号 / Phone Number:'],
+    ['Phone / 電話番号:', '電話番号 / Phone Number:'],
+    ['Arrival Date / 到着日:', '到着日 / Arrival Date:'],
+    ['Departure Date / 出発日:', '出発日 / Departure Date:']
+  ];
+  labels.forEach(function(pair) { text = text.split(pair[0]).join(pair[1]); });
+  const lines = text.split('\n');
+  const idIndex = lines.findIndex(function(line) { return line.indexOf('受付ID / Registration ID:') === 0; });
+  const hasFacility = lines.some(function(line) { return line.indexOf('施設 / Facility:') === 0; });
+  if (idIndex >= 0 && hasFacility) return text;
+  const subjectText = String(subject || '');
+  const idMatch = subjectText.match(new RegExp(FACILITY + '-[A-Za-z0-9]+')) || text.match(new RegExp(FACILITY + '-[A-Za-z0-9]+'));
+  const subjectParts = subjectText.split(' | ');
+  const facilityName = subjectParts.length > 1 ? subjectParts[1] : document.title.split(' | ')[0];
+  const idLine = idMatch ? '受付ID / Registration ID: ' + idMatch[0] : '';
+  const facilityLine = facilityName ? '施設 / Facility: ' + facilityName : '';
+  if (idIndex >= 0) {
+    if (facilityLine) lines.splice(idIndex + 1, 0, facilityLine);
+    return lines.join('\n');
+  }
+  const header = [];
+  if (idLine) header.push(idLine);
+  if (!hasFacility && facilityLine) header.push(facilityLine);
+  return header.length ? header.join('\n') + '\n' + text : text;
+}
 let emailLinkPromise = null;
 function prepareEmailLink() {
   if (emailLinkPromise) return emailLinkPromise;
@@ -668,7 +714,7 @@ function prepareEmailLink() {
     if (!r || !r.address) throw new Error('begin_email failed');
     $('btn-route-email').href = 'mailto:' + encodeURIComponent(r.address)
       + '?subject=' + encodeURIComponent(r.subject || '')
-      + '&body=' + encodeURIComponent(r.body || '');
+      + '&body=' + encodeURIComponent(normalizeEmailBody(r.body, r.subject));
     return true;
   })();
   emailLinkPromise.catch(() => { emailLinkPromise = null; });
