@@ -502,7 +502,7 @@ function ensureGuidanceAudio() {
       if (guidanceAudio.src && guidanceAudio.src.indexOf('data:audio/wav') !== 0) showCallButton();
     };
     guidanceAudio.onloadedmetadata = () => {
-      if (!guidanceAudio.duration) return;
+      if (!isFinite(guidanceAudio.duration) || !guidanceAudio.duration) return;
       guidanceAudio.playbackRate = guidanceRate();
       $('countdown-label').textContent = ct().remaining(Math.ceil(guidanceAudio.duration / guidanceRate()));
     };
@@ -562,7 +562,7 @@ function showCallButton() {
 }
 
 function updateCallTimer() {
-  if (!guidanceAudio || !guidanceAudio.duration) return;
+  if (!guidanceAudio || !isFinite(guidanceAudio.duration) || !guidanceAudio.duration) return;
   const elapsed = guidanceAudio.currentTime;
   const total = guidanceAudio.duration;
   $('water-fill').style.height = Math.min(100, (elapsed / total) * 100) + '%';
